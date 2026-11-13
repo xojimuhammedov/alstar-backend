@@ -1,0 +1,215 @@
+import pytest
+
+from apps.catalog.models import Product, TechnicalDocument, TechnicalSection
+from apps.news.models import News
+
+pytestmark = pytest.mark.django_db
+
+
+def test_health(api):
+    res = api.get("/api/health/")
+    assert res.status_code == 200
+    assert res.json()["status"] == "ok"
+
+
+def test_products_list_returns_all_languages(api, seeded):
+    res = api.get("/api/products/")
+    assert res.status_code == 200
+    data = res.json()
+    assert [p["slug"] for p in data] == ["pe", "b1", "a2"]
+    assert data[2]["name_uz"] == "ALSTAR A2"
+    assert data[2]["name_en"] == "A2 / FR-A2"
+    assert data[2]["accent"] == "red"
+    assert data[0]["image"].startswith("http://testserver/media/products/")
+
+
+def test_lang_param_flattens_translations(api, seeded):
+    res = api.get("/api/products/?lang=ru")
+    item = res.json()[1]
+    assert item["name"] == "B1 / FR-B1"
+    assert "name_ru" not in item and "name_uz" not in item
+
+
+def test_lang_falls_back_to_uzbek(api, seeded):
+    Product.objects.filter(slug="pe").update(name_en="")
+    res = api.get("/api/products/pe/?lang=en")
+    assert res.json()["name"] == "ALSTAR PE"
+
+
+def test_unknown_lang_is_ignored(api, seeded):
+    item = api.get("/api/products/?lang=de").json()[0]
+    assert "name_uz" in item
+
+
+def test_product_detail_by_slug(api, seeded):
+    res = api.get("/api/products/a2/")
+    assert res.status_code == 200
+    assert res.json()["slug"] == "a2"
+    assert res.json()["documents"] == []
+    assert api.get("/api/products/nope/").status_code == 404
+
+
+def test_inactive_product_is_hidden(api, seeded):
+    Product.objects.filter(slug="pe").update(is_active=False)
+    assert [p["slug"] for p in api.get("/api/products/").json()] == ["b1", "a2"]
+    assert api.get("/api/products/pe/").status_code == 404
+
+
+def test_finishes(api, seeded):
+    data = api.get("/api/finishes/?lang=uz").json()
+    assert len(data) == 8
+    assert data[0] == {**data[0], "slug": "matte", "name": "Mat ranglar"}
+    assert api.get("/api/finishes/wood/").status_code == 200
+
+
+def test_finishes_include_variants(api, seeded):
+    data = {f["slug"]: f for f in api.get("/api/finishes/?lang=ru").json()}
+    matte = data["matte"]
+    assert matte["variants_count"] == len(matte["variants"]) == 10
+    assert matte["featured"]["code"] == "ALS-028"
+    assert matte["featured"]["name"] == "Антрацитово-серый"
+    assert matte["variants"][0]["finish"] == "matte"
+    assert matte["variants"][0]["image"].endswith(".webp")
+    assert sum(f["variants_count"] for f in data.values()) == 41
+
+
+def test_inactive_variant_is_hidden(api, seeded):
+    from apps.catalog.models import FinishVariant
+
+    FinishVariant.objects.filter(code="ALS-028").update(is_active=False)
+    matte = api.get("/api/finishes/matte/?lang=uz").json()
+    assert matte["variants_count"] == 9
+    # Featured falls back to the first remaining colour.
+    assert matte["featured"]["code"] == matte["variants"][0]["code"]
+
+
+def test_finish_variants_filter_and_search(api, seeded):
+    assert len(api.get("/api/finish-variants/").json()) == 41
+    wood = api.get("/api/finish-variants/?finish=wood&lang=en").json()
+    assert len(wood) == 6 and {v["finish"] for v in wood} == {"wood"}
+    assert wood[0]["name"] == "Golden Oak"
+    both = api.get("/api/finish-variants/?finish=mirror,exclusive").json()
+    assert {v["code"] for v in both} == {"ALS-025", "ALS-026", "ALS-051"}
+    assert [v["code"] for v in api.get("/api/finish-variants/?search=7016").json()] == ["ALS-050"]
+    assert len(api.get("/api/finish-variants/?search=мрамор").json()) == 3
+    # Duplicate catalogue codes (ALS-035 ×2) still get distinct slugs.
+    slugs = [v["slug"] for v in api.get("/api/finish-variants/?search=ALS-035").json()]
+    assert len(slugs) == len(set(slugs)) == 2
+
+
+def test_variants_of_inactive_finish_are_hidden(api, seeded):
+    from apps.catalog.models import Finish
+
+    Finish.objects.filter(slug="wood").update(is_active=False)
+    assert api.get("/api/finish-variants/?finish=wood").json() == []
+
+
+def test_projects_list_and_detail(api, seeded):
+    res = api.get("/api/projects/")
+    body = res.json()
+    assert body["count"] == 4
+    assert body["results"][0]["is_featured"] is True
+    featured = api.get("/api/projects/?is_featured=true").json()
+    assert featured["count"] == 1
+    detail = api.get("/api/projects/commercial/?lang=en").json()
+    assert detail["title"] == "Commercial Façade"
+    assert detail["images"] == [] and detail["products"] == []
+
+
+def test_news_list_featured_first_and_detail(api, seeded):
+    body = api.get("/api/news/?lang=en").json()
+    assert body["count"] == 4
+    assert body["results"][0]["slug"] == "what-is-aluminium-composite-panel"
+    assert body["results"][0]["is_featured"] is True
+    detail = api.get("/api/news/pe-vs-b1-vs-a2/?lang=uz").json()
+    assert detail["title"] == "PE, B1 va A2: farqi nimada?"
+    assert detail["body"].startswith("Farq o‘zakda")
+
+
+def test_unpublished_news_hidden(api, seeded):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    News.objects.filter(slug="pe-vs-b1-vs-a2").update(
+        published_at=timezone.now() + timedelta(days=3)
+    )
+    assert api.get("/api/news/").json()["count"] == 3
+    assert api.get("/api/news/pe-vs-b1-vs-a2/").status_code == 404
+
+
+def test_technical_sections_with_documents(api, seeded):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    section = TechnicalSection.objects.get(slug="certificates")
+    TechnicalDocument.objects.create(
+        section=section,
+        product=Product.objects.get(slug="a2"),
+        title_uz="A2 sertifikati",
+        file=SimpleUploadedFile("cert.pdf", b"%PDF-1.4 test", content_type="application/pdf"),
+    )
+    sections = api.get("/api/technical/sections/?lang=uz").json()
+    assert [s["slug"] for s in sections] == [
+        "datasheets",
+        "installation",
+        "certificates",
+        "fire",
+        "downloads",
+    ]
+    cert = next(s for s in sections if s["slug"] == "certificates")
+    assert cert["documents"][0]["title"] == "A2 sertifikati"
+    assert cert["documents"][0]["file_size"] == len(b"%PDF-1.4 test")
+
+    docs = api.get("/api/technical/documents/?product=a2").json()
+    assert docs["count"] == 1
+    assert api.get("/api/technical/documents/?section=fire").json()["count"] == 0
+    product = api.get("/api/products/a2/").json()
+    assert len(product["documents"]) == 1
+
+
+def test_faq(api, seeded):
+    data = api.get("/api/faq/?lang=ru").json()
+    assert len(data) == 6
+    assert data[0]["question"].startswith("Что такое")
+
+
+def test_site_settings(api, seeded):
+    data = api.get("/api/site/").json()
+    assert data["email"] == "info@alstar.uz"
+    assert data["phones"] == ["+998 77 000 87 00", "+998 77 000 89 00"]
+    assert data["stats"] == {"years": 13, "facility_m2": None, "projects": None, "team": 100}
+    assert data["geo"] is None
+
+
+def test_home_aggregates_everything(api, seeded):
+    data = api.get("/api/home/?lang=uz").json()
+    assert set(data) == {"site", "products", "finishes", "projects", "news", "technical", "faq"}
+    assert len(data["products"]) == 3
+    assert len(data["finishes"]) == 8
+    assert len(data["news"]) == 4
+    assert data["products"][0]["name"] == "ALSTAR PE"
+
+
+def test_schema_and_docs(api):
+    assert api.get("/api/schema/").status_code == 200
+    assert api.get("/api/docs/").status_code == 200
+
+
+def test_jwt_login_and_me(api, superuser):
+    res = api.post("/api/auth/token/", {"username": "root", "password": "S3cure-pass!"})
+    assert res.status_code == 200
+    access = res.json()["access"]
+    assert api.get("/api/auth/me/").status_code == 401
+    api.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
+    me = api.get("/api/auth/me/").json()
+    assert me["username"] == "root" and me["is_superuser"] is True
+
+
+def test_jwt_rejects_wrong_password(api, superuser):
+    res = api.post("/api/auth/token/", {"username": "root", "password": "wrong"})
+    assert res.status_code == 401
+
+
+def test_content_is_read_only(api, seeded):
+    assert api.post("/api/products/", {"slug": "x"}).status_code == 405
+    assert api.delete("/api/products/pe/").status_code == 405

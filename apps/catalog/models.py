@@ -1,0 +1,205 @@
+"""Products (PE / B1 / A2), finishes (colours) and the Technical Center."""
+
+from __future__ import annotations
+
+from django.core.validators import FileExtensionValidator
+from django.db import models
+from django.utils.text import slugify
+
+from apps.common.images import optimize_image
+from apps.common.models import ActiveQuerySet, OrderedModel, UploadTo
+
+
+class Product(OrderedModel):
+    class Accent(models.TextChoices):
+        # Matches the dot colour classes used by the Products section.
+        DEFAULT = "", "Standart (kulrang)"
+        YELLOW = "yellow", "Sariq"
+        RED = "red", "Qizil"
+
+    slug = models.SlugField(
+        "Slug", max_length=80, unique=True, help_text="URL uchun: pe, b1, a2 → /products/a2/"
+    )
+    name_uz = models.CharField("Nomi (uz)", max_length=120)
+    name_ru = models.CharField("Nomi (ru)", max_length=120, blank=True)
+    name_en = models.CharField("Nomi (en)", max_length=120, blank=True)
+    type_uz = models.CharField("O'zak turi (uz)", max_length=120, blank=True)
+    type_ru = models.CharField("O'zak turi (ru)", max_length=120, blank=True)
+    type_en = models.CharField("O'zak turi (en)", max_length=120, blank=True)
+    description_uz = models.TextField("Qisqa tavsif (uz)", blank=True)
+    description_ru = models.TextField("Qisqa tavsif (ru)", blank=True)
+    description_en = models.TextField("Qisqa tavsif (en)", blank=True)
+    spec_uz = models.CharField("Xususiyat yorlig'i (uz)", max_length=160, blank=True)
+    spec_ru = models.CharField("Xususiyat yorlig'i (ru)", max_length=160, blank=True)
+    spec_en = models.CharField("Xususiyat yorlig'i (en)", max_length=160, blank=True)
+    body_uz = models.TextField("To'liq matn (uz)", blank=True, help_text="Mahsulot sahifasi uchun")
+    body_ru = models.TextField("To'liq matn (ru)", blank=True)
+    body_en = models.TextField("To'liq matn (en)", blank=True)
+    image = models.ImageField("Rasm", upload_to=UploadTo("products"), blank=True)
+    image_alt_uz = models.CharField("Rasm alt matni (uz)", max_length=255, blank=True)
+    image_alt_ru = models.CharField("Rasm alt matni (ru)", max_length=255, blank=True)
+    image_alt_en = models.CharField("Rasm alt matni (en)", max_length=255, blank=True)
+    accent = models.CharField(
+        "Belgi rangi", max_length=10, choices=Accent.choices, default=Accent.DEFAULT, blank=True
+    )
+
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta(OrderedModel.Meta):
+        verbose_name = "Mahsulot"
+        verbose_name_plural = "Mahsulotlar"
+
+    def __str__(self) -> str:
+        return self.name_uz
+
+
+class Finish(OrderedModel):
+    """Tekstura turi (Mat, Yaltiroq, Ko'zgu, …) — saytdagi panel kartasi."""
+
+    slug = models.SlugField("Slug", max_length=80, unique=True)
+    name_uz = models.CharField("Nomi (uz)", max_length=120)
+    name_ru = models.CharField("Nomi (ru)", max_length=120, blank=True)
+    name_en = models.CharField("Nomi (en)", max_length=120, blank=True)
+    image = models.ImageField(
+        "Muqova rasmi",
+        upload_to=UploadTo("finishes"),
+        blank=True,
+        help_text="Kartadagi panel teksturasi. PNG/JPG avtomatik WebP ga o'giriladi.",
+    )
+
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta(OrderedModel.Meta):
+        verbose_name = "Tekstura turi"
+        verbose_name_plural = "Tekstura turlari"
+
+    def __str__(self) -> str:
+        return self.name_uz
+
+    def save(self, *args, **kwargs):
+        optimize_image(self.image)
+        super().save(*args, **kwargs)
+
+
+class FinishVariant(OrderedModel):
+    """Bitta rang (ALS-028 Antratsit kulrang …), tekstura turi ichida."""
+
+    finish = models.ForeignKey(
+        Finish, on_delete=models.CASCADE, related_name="variants", verbose_name="Tekstura turi"
+    )
+    code = models.CharField(
+        "Kod", max_length=20, db_index=True, help_text="Katalogdagi kod, masalan ALS-028."
+    )
+    slug = models.SlugField(
+        "Slug",
+        max_length=120,
+        unique=True,
+        blank=True,
+        help_text="Bo'sh qoldirilsa kod va nomdan yasaladi.",
+    )
+    name_uz = models.CharField("Nomi (uz)", max_length=120)
+    name_ru = models.CharField("Nomi (ru)", max_length=120, blank=True)
+    name_en = models.CharField("Nomi (en)", max_length=120, blank=True)
+    ral = models.CharField("RAL", max_length=20, blank=True, help_text="Masalan RAL 7016.")
+    image = models.ImageField(
+        "Rasm",
+        upload_to=UploadTo("finishes/variants"),
+        help_text="Rang namunasi. PNG/JPG avtomatik WebP ga o'giriladi.",
+    )
+    is_featured = models.BooleanField(
+        "Kartada ko'rsatish",
+        default=False,
+        help_text="Tekstura kartasida shu rang nomi chiqadi (masalan «Antratsit kulrang»).",
+    )
+
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta(OrderedModel.Meta):
+        verbose_name = "Rang"
+        verbose_name_plural = "Ranglar"
+
+    def __str__(self) -> str:
+        return f"{self.code} {self.name_uz}"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = self._unique_slug()
+        optimize_image(self.image)
+        super().save(*args, **kwargs)
+
+    def _unique_slug(self) -> str:
+        base = slugify(f"{self.code}-{self.name_en or self.name_uz}")[:110] or "rang"
+        slug, n = base, 2
+        while FinishVariant.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+            slug, n = f"{base}-{n}", n + 1
+        return slug
+
+
+class TechnicalSection(OrderedModel):
+    """A card in the Technical Center (datasheets, certificates, …)."""
+
+    slug = models.SlugField("Slug", max_length=80, unique=True)
+    title_uz = models.CharField("Sarlavha (uz)", max_length=160)
+    title_ru = models.CharField("Sarlavha (ru)", max_length=160, blank=True)
+    title_en = models.CharField("Sarlavha (en)", max_length=160, blank=True)
+    icon = models.ImageField("Ikonka", upload_to=UploadTo("technical/icons"), blank=True)
+
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta(OrderedModel.Meta):
+        verbose_name = "Texnik bo'lim"
+        verbose_name_plural = "Texnik markaz bo'limlari"
+
+    def __str__(self) -> str:
+        return self.title_uz
+
+
+DOCUMENT_EXTENSIONS = ["pdf", "doc", "docx", "xls", "xlsx", "zip", "dwg", "jpg", "png"]
+
+
+class TechnicalDocument(OrderedModel):
+    section = models.ForeignKey(
+        TechnicalSection,
+        verbose_name="Bo'lim",
+        on_delete=models.CASCADE,
+        related_name="documents",
+    )
+    product = models.ForeignKey(
+        Product,
+        verbose_name="Mahsulot",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="documents",
+        help_text="Ixtiyoriy: hujjat qaysi mahsulotga tegishli",
+    )
+    title_uz = models.CharField("Sarlavha (uz)", max_length=200)
+    title_ru = models.CharField("Sarlavha (ru)", max_length=200, blank=True)
+    title_en = models.CharField("Sarlavha (en)", max_length=200, blank=True)
+    file = models.FileField(
+        "Fayl",
+        upload_to=UploadTo("technical/files"),
+        validators=[FileExtensionValidator(DOCUMENT_EXTENSIONS)],
+    )
+    language = models.CharField(
+        "Hujjat tili",
+        max_length=5,
+        choices=[("", "Barcha tillar"), ("uz", "O'zbekcha"), ("ru", "Русский"), ("en", "English")],
+        blank=True,
+    )
+
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta(OrderedModel.Meta):
+        verbose_name = "Texnik hujjat"
+        verbose_name_plural = "Texnik hujjatlar"
+
+    def __str__(self) -> str:
+        return self.title_uz
+
+    @property
+    def file_size(self) -> int | None:
+        try:
+            return self.file.size if self.file else None
+        except (FileNotFoundError, OSError):
+            return None

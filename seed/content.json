@@ -1,0 +1,800 @@
+{
+  "uz": {
+    "meta": {
+      "title": "ALSTAR — Alyuminiy kompozit panellar (alyukobond) | O‘zbekiston",
+      "description": "ALSTAR — premium alyuminiy kompozit panellar ishlab chiqaruvchisi: PE, yong‘inga chidamli B1 / FR-B1 va yonmaydigan A2 / FR-A2 panellar. Fasadlar uchun mat, yaltiroq, oyna, yog‘och va marmar qoplamalar.",
+      "keywords": "alyuminiy kompozit panel, alyukobond, ACP panel, fasad panellari, alyukobond narxi, A2 panel, B1 panel, ventilyatsiyali fasad, ALSTAR, O‘zbekiston",
+      "ogImageAlt": "ALSTAR alyuminiy kompozit panellari bilan qoplangan bino fasadi"
+    },
+    "nav": {
+      "label": "Asosiy menyu",
+      "about": "Biz haqimizda",
+      "products": "Mahsulotlar",
+      "colours": "Ranglar va teksturalar",
+      "projects": "Loyihalar",
+      "news": "Maqolalar",
+      "technical": "Texnik markaz",
+      "faq": "Savol-javob",
+      "contact": "Aloqa",
+      "cta": "Bog‘lanish",
+      "openMenu": "Menyuni ochish",
+      "closeMenu": "Menyuni yopish",
+      "language": "Til",
+      "skip": "Asosiy kontentga o‘tish",
+      "home": "ALSTAR — bosh sahifa"
+    },
+    "hero": {
+      "kicker": "Premium alyuminiy kompozit panellar",
+      "title": [
+        "MUKAMMALLIKKA",
+        "YANGI QADAM."
+      ],
+      "accentLine": 1,
+      "copy": "Zamonaviy arxitektura va betakror fasadlar uchun yuqori sifatli alyuminiy kompozit panellar.",
+      "primary": "Mahsulotlarni ko‘rish",
+      "secondary": "Video tanishuv",
+      "status": "ALSTAR · Me’moriy materiallar",
+      "orbit": [
+        "Pastga",
+        "aylantiring"
+      ],
+      "rail": "ALSTAR / 2026 — MATERIAL · ARXITEKTURA · SIFAT",
+      "imageAlt": "ALSTAR alyuminiy kompozit panellari bilan qoplangan zamonaviy bino"
+    },
+    "stats": {
+      "years": "Yillik tajriba",
+      "facility": "m² ishlab chiqarish maydoni",
+      "projects": "Bajarilgan loyihalar",
+      "team": "Jamoa a’zolari"
+    },
+    "why": {
+      "title": "Nega ALSTAR",
+      "copy": "2013-yildan buyon ALSTAR ilg‘or texnologiyalar asosida yuqori sifatli alyuminiy kompozit panellar ishlab chiqaradi. Biz zamonaviy arxitektura uchun yangi imkoniyatlar yaratamiz. Ko‘p yillik tajriba va sifat nazorati — ALSTAR’ning asosiy ustunliklari.",
+      "cta": "Biz haqimizda",
+      "imageAlt": "ALSTAR alyuminiy kompozit panel ishlab chiqarish korxonasi"
+    },
+    "products": {
+      "title": "Mahsulotlar",
+      "aside": [
+        "Loyihangizga mos yechim."
+      ],
+      "cta": "Barcha mahsulotlar",
+      "details": "Batafsil",
+      "items": [
+        {
+          "id": "pe",
+          "type": "Polietilen o‘zak",
+          "name": "ALSTAR PE",
+          "desc": "Fasad va interyer uchun standart kompozit panel.",
+          "spec": "Standart panel · PE",
+          "imageAlt": "ALSTAR PE polietilen o‘zakli alyuminiy kompozit panel"
+        },
+        {
+          "id": "b1",
+          "type": "Maxsus tarkibli o‘zak",
+          "name": "ALSTAR B1",
+          "desc": "Maxsus tarkibli o‘zakka ega kompozit panel.",
+          "spec": "Yong‘inga chidamli o‘zak · B1",
+          "imageAlt": "ALSTAR B1 maxsus tarkibli o‘zakli alyuminiy kompozit panel"
+        },
+        {
+          "id": "a2",
+          "type": "Mineral o‘zak",
+          "name": "ALSTAR A2",
+          "desc": "Yuqori yong‘in xavfsizligi talablari uchun kompozit panel.",
+          "spec": "Yonmaydigan o‘zak · A2",
+          "imageAlt": "ALSTAR A2 mineral o‘zakli alyuminiy kompozit panel"
+        }
+      ]
+    },
+    "colours": {
+      "title": "Ranglar va teksturalar",
+      "copy": "Loyihangiz uslubiga mos rang va teksturani tanlang.",
+      "cta": "Barcha ranglar",
+      "items": [
+        {
+          "id": "matte",
+          "name": "Mat ranglar"
+        },
+        {
+          "id": "glossy",
+          "name": "Yaltiroq ranglar"
+        },
+        {
+          "id": "mirror",
+          "name": "Ko‘zgu effektli ranglar"
+        },
+        {
+          "id": "metallic",
+          "name": "Metallik ranglar"
+        },
+        {
+          "id": "wood",
+          "name": "Yog‘och naqshlari"
+        },
+        {
+          "id": "marble",
+          "name": "Marmar naqshlari"
+        },
+        {
+          "id": "sparkling",
+          "name": "Jilvalanuvchi ranglar"
+        },
+        {
+          "id": "exclusive",
+          "name": "Eksklyuziv ranglar"
+        }
+      ],
+      "altSuffix": "— alyuminiy kompozit panel"
+    },
+    "projects": {
+      "title": "Loyihalar",
+      "copy": "Premium me’moriy materiallar bilan qurilgan fasadlarga kinematografik nazar.",
+      "cta": "Barcha loyihalar",
+      "featured": "Tanlangan",
+      "tag": "Konseptual vizual",
+      "items": [
+        {
+          "id": "commercial",
+          "title": "Tijorat binosi fasadi",
+          "alt": "Alyuminiy kompozit panelli tijorat binosi fasadi"
+        },
+        {
+          "id": "shopping",
+          "title": "Savdo majmuasi",
+          "alt": "ACP bilan qoplangan savdo majmuasi fasadi"
+        },
+        {
+          "id": "office",
+          "title": "Ofis binosi",
+          "alt": "Alyuminiy kompozit fasadli ofis binosi"
+        },
+        {
+          "id": "institutional",
+          "title": "Jamoat binosi",
+          "alt": "ACP qoplamali jamoat binosi fasadi"
+        }
+      ]
+    },
+    "news": {
+      "title": "Yangiliklar va maqolalar",
+      "cta": "Barcha maqolalar",
+      "readMore": "Batafsil",
+      "feature": {
+        "cat": "ACP / Material haqida",
+        "title": "Alyuminiy kompozit panel nima?",
+        "alt": "Alyuminiy kompozit panel fasadi yaqindan"
+      },
+      "items": [
+        {
+          "id": "fire",
+          "cat": "Yong‘in xavfsizligi",
+          "title": "PE, B1 va A2: farqi nimada?",
+          "alt": "Fasad yong‘in xavfsizligi"
+        },
+        {
+          "id": "manufacturing",
+          "cat": "Texnik",
+          "title": "ACP qanday ishlab chiqariladi",
+          "alt": "Alyuminiy kompozit panel ishlab chiqarish liniyasi"
+        },
+        {
+          "id": "finish",
+          "cat": "Ranglar va qoplamalar",
+          "title": "Sirt qoplamasi bino qiyofasini qanday o‘zgartiradi",
+          "alt": "Turli ACP sirt qoplamalari"
+        }
+      ]
+    },
+    "technical": {
+      "title": "Texnik markaz",
+      "aside": [
+        "Barcha texnik ma’lumotlar",
+        "bir joyda."
+      ],
+      "cta": "Markazga o‘tish",
+      "open": "Ochish",
+      "items": [
+        {
+          "id": "datasheets",
+          "title": "Texnik tavsifnomalar"
+        },
+        {
+          "id": "installation",
+          "title": "O‘rnatish bo‘yicha qo‘llanma"
+        },
+        {
+          "id": "certificates",
+          "title": "Sertifikatlar"
+        },
+        {
+          "id": "fire",
+          "title": "Yong‘in xavfsizligi hujjatlari"
+        },
+        {
+          "id": "downloads",
+          "title": "Yuklab olish"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Ko‘p beriladigan savollar",
+      "intro": "Alyuminiy kompozit panellar, yong‘in sinflari, qoplamalar va ALSTAR’dan buyurtma berish haqida qisqa javoblar.",
+      "items": [
+        {
+          "q": "Alyuminiy kompozit panel (ACP) nima?",
+          "a": "Alyuminiy kompozit panel — ikki yupqa alyuminiy list va ular orasidagi o‘zakdan iborat sendvich panel. U yengil, qattiq, tekis va ob-havoga chidamli bo‘lib, ventilyatsiyali fasadlar, qoplamalar, reklama va interyerlarda ishlatiladi. O‘zbekistonda ko‘pincha «alyukobond» deb ataladi."
+        },
+        {
+          "q": "PE, B1 va A2 panellarning farqi nimada?",
+          "a": "Farq o‘zakda. PE — umumiy foydalanish va past qavatli loyihalar uchun polietilen o‘zak. B1 / FR-B1 — jamoat va tijorat binolari uchun mineral to‘ldirgichli, yong‘inga chidamli o‘zak. A2 / FR-A2 — ko‘p qavatli binolar va qat’iy yong‘in xavfsizligi talab qilinadigan fasadlar uchun yonmaydigan mineral o‘zak."
+        },
+        {
+          "q": "ALSTAR qanday rang va qoplamalarni taklif qiladi?",
+          "a": "ALSTAR panellari mat, yaltiroq, oyna, metallik, yog‘och, marmar, uchqunli va eksklyuziv qoplamalarda mavjud. To‘liq rang katalogi va namunalar uchun biz bilan bog‘laning."
+        },
+        {
+          "q": "ALSTAR panellari qayerda ishlab chiqariladi?",
+          "a": "ALSTAR 2013-yildan beri O‘zbekistondagi o‘z ishlab chiqarish korxonasida 100 dan ortiq xodimdan iborat jamoa bilan alyuminiy kompozit panellar ishlab chiqaradi."
+        },
+        {
+          "q": "Narx yoki namuna qanday so‘raladi?",
+          "a": "+998 77 000 87 00 raqamiga qo‘ng‘iroq qiling yoki info@alstar.uz manziliga yozing. Loyiha turi, panel turi (PE, B1 yoki A2), qoplama va taxminiy maydonni (m²) yuboring — biz narx taklifini tayyorlaymiz yoki namunalar jo‘natamiz."
+        },
+        {
+          "q": "Texnik hujjatlar berasizmi?",
+          "a": "Ha. Texnik tavsifnomalar, o‘rnatish bo‘yicha qo‘llanmalar, sertifikatlar va yong‘in xavfsizligi hujjatlari Texnik markazimizda va so‘rov bo‘yicha mavjud."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Keling, ajoyib narsa quramiz.",
+      "partnerBefore": "Keyingi loyihangiz uchun",
+      "partnerAfter": "bilan hamkorlik qiling.",
+      "touch": "Bog‘lanish",
+      "quote": "Narx so‘rash",
+      "sample": "Namuna so‘rash",
+      "technical": "Texnik savol",
+      "phoneLabel": "Telefon",
+      "emailLabel": "Email"
+    },
+    "footer": {
+      "rights": "Barcha huquqlar himoyalangan.",
+      "navLabel": "Pastki menyu"
+    }
+  },
+  "ru": {
+    "meta": {
+      "title": "Алюминиевые композитные панели ALSTAR | Алюкобонд в Узбекистане",
+      "description": "ALSTAR — производитель премиальных алюминиевых композитных панелей: PE, огнестойкие B1 / FR-B1 и негорючие A2 / FR-A2. Матовые, глянцевые, зеркальные, под дерево и мрамор — для фасадов.",
+      "keywords": "алюминиевые композитные панели, алюкобонд, композитные панели Ташкент, фасадные панели, панели A2, панели B1, вентилируемый фасад, ACP, ALSTAR, Узбекистан",
+      "ogImageAlt": "Фасад здания, облицованный алюминиевыми композитными панелями ALSTAR"
+    },
+    "nav": {
+      "label": "Основное меню",
+      "about": "О компании",
+      "products": "Продукция",
+      "colours": "Цвета и фактуры",
+      "projects": "Проекты",
+      "news": "Статьи",
+      "technical": "Тех. центр",
+      "faq": "Вопросы",
+      "contact": "Контакты",
+      "cta": "Связаться",
+      "openMenu": "Открыть меню",
+      "closeMenu": "Закрыть меню",
+      "language": "Язык",
+      "skip": "Перейти к содержимому",
+      "home": "ALSTAR — главная"
+    },
+    "hero": {
+      "kicker": "Премиальные алюминиевые композитные панели",
+      "title": [
+        "КРАСОТА",
+        "В ДЕТАЛЯХ.",
+        "НАДЁЖНОСТЬ",
+        "В ОСНОВЕ."
+      ],
+      "accentLine": 1,
+      "copy": "Высокотехнологичные алюминиевые композитные панели для выразительной архитектуры, безупречных поверхностей и сложных фасадов.",
+      "primary": "Смотреть продукцию",
+      "secondary": "Смотреть видео",
+      "status": "ALSTAR · Архитектурные материалы",
+      "orbit": [
+        "Листайте",
+        "вниз"
+      ],
+      "rail": "ALSTAR / 2026 — МАТЕРИАЛ · АРХИТЕКТУРА · КАЧЕСТВО",
+      "imageAlt": "Современное здание с фасадом из алюминиевых композитных панелей ALSTAR"
+    },
+    "stats": {
+      "years": "Лет опыта",
+      "facility": "м² производства",
+      "projects": "Реализованных проектов",
+      "team": "Сотрудников"
+    },
+    "why": {
+      "title": "Почему ALSTAR",
+      "copy": "С 2013 года мы производим алюминиевые композитные панели, сочетающие эстетику, безопасность и долговечность, — для задач современной архитектуры.",
+      "cta": "О компании",
+      "imageAlt": "Производство алюминиевых композитных панелей ALSTAR"
+    },
+    "products": {
+      "title": "Продукция",
+      "aside": [
+        "Для любых задач.",
+        "Соответствие стандартам."
+      ],
+      "cta": "Вся продукция",
+      "details": "Подробнее",
+      "items": [
+        {
+          "id": "pe",
+          "type": "Стандартный сердечник",
+          "name": "PE",
+          "desc": "Стандартные характеристики для повседневных архитектурных задач.",
+          "spec": "Общее применение · PE",
+          "imageAlt": "Алюминиевая композитная панель PE с полиэтиленовым сердечником"
+        },
+        {
+          "id": "b1",
+          "type": "Огнестойкий сердечник",
+          "name": "B1 / FR-B1",
+          "desc": "Специальный состав сердечника для повышенной огнестойкости.",
+          "spec": "Огнестойкий сердечник · B1",
+          "imageAlt": "Огнестойкая алюминиевая композитная панель B1 / FR-B1"
+        },
+        {
+          "id": "a2",
+          "type": "Минеральный сердечник",
+          "name": "A2 / FR-A2",
+          "desc": "Негорючий сердечник для высотных зданий и сложных фасадов.",
+          "spec": "Негорючий сердечник · A2",
+          "imageAlt": "Негорючая алюминиевая композитная панель A2 / FR-A2 с минеральным сердечником"
+        }
+      ]
+    },
+    "colours": {
+      "title": "Цвета и фактуры",
+      "copy": "Выберите цвет и фактуру под стиль вашего проекта.",
+      "cta": "Все цвета",
+      "items": [
+        {
+          "id": "matte",
+          "name": "Матовый"
+        },
+        {
+          "id": "glossy",
+          "name": "Глянцевый"
+        },
+        {
+          "id": "mirror",
+          "name": "Зеркальный"
+        },
+        {
+          "id": "metallic",
+          "name": "Металлик"
+        },
+        {
+          "id": "wood",
+          "name": "Под дерево"
+        },
+        {
+          "id": "marble",
+          "name": "Под мрамор"
+        },
+        {
+          "id": "sparkling",
+          "name": "С блеском"
+        },
+        {
+          "id": "exclusive",
+          "name": "Эксклюзив"
+        }
+      ],
+      "altSuffix": "— алюминиевая композитная панель"
+    },
+    "projects": {
+      "title": "Проекты",
+      "copy": "Кинематографичный взгляд на фасады из премиальных архитектурных материалов.",
+      "cta": "Все проекты",
+      "featured": "Избранное",
+      "tag": "Концепт-визуализация",
+      "items": [
+        {
+          "id": "commercial",
+          "title": "Коммерческий фасад",
+          "alt": "Фасад коммерческого здания из алюминиевых композитных панелей"
+        },
+        {
+          "id": "shopping",
+          "title": "Торговый центр",
+          "alt": "Фасад торгового центра с облицовкой ACP"
+        },
+        {
+          "id": "office",
+          "title": "Офисное здание",
+          "alt": "Офисное здание с композитным фасадом"
+        },
+        {
+          "id": "institutional",
+          "title": "Общественное здание",
+          "alt": "Фасад общественного здания с облицовкой ACP"
+        }
+      ]
+    },
+    "news": {
+      "title": "Новости и статьи",
+      "cta": "Все статьи",
+      "readMore": "Читать",
+      "feature": {
+        "cat": "ACP / О материале",
+        "title": "Что такое алюминиевая композитная панель?",
+        "alt": "Фасад из алюминиевых композитных панелей крупным планом"
+      },
+      "items": [
+        {
+          "id": "fire",
+          "cat": "Пожарная безопасность",
+          "title": "PE, B1 и A2: в чём разница?",
+          "alt": "Пожарная безопасность фасадов"
+        },
+        {
+          "id": "manufacturing",
+          "cat": "Технологии",
+          "title": "Как производят ACP",
+          "alt": "Линия производства алюминиевых композитных панелей"
+        },
+        {
+          "id": "finish",
+          "cat": "Цвета и фактуры",
+          "title": "Как фактура поверхности меняет облик здания",
+          "alt": "Разные фактуры поверхности ACP"
+        }
+      ]
+    },
+    "technical": {
+      "title": "Технический центр",
+      "aside": [
+        "Вся техническая информация",
+        "в одном месте."
+      ],
+      "cta": "Перейти в центр",
+      "open": "Открыть",
+      "items": [
+        {
+          "id": "datasheets",
+          "title": "Технические паспорта"
+        },
+        {
+          "id": "installation",
+          "title": "Инструкции по монтажу"
+        },
+        {
+          "id": "certificates",
+          "title": "Сертификаты"
+        },
+        {
+          "id": "fire",
+          "title": "Документы по пожарной безопасности"
+        },
+        {
+          "id": "downloads",
+          "title": "Загрузки"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Частые вопросы",
+      "intro": "Коротко об алюминиевых композитных панелях, классах огнестойкости, фактурах и заказе в ALSTAR.",
+      "items": [
+        {
+          "q": "Что такое алюминиевая композитная панель (ACP)?",
+          "a": "Алюминиевая композитная панель — это сэндвич-панель из двух тонких алюминиевых листов, соединённых с сердечником. Она лёгкая, жёсткая, ровная и устойчивая к погоде; применяется для вентилируемых фасадов, облицовки, рекламы и интерьеров. В Узбекистане и СНГ её часто называют «алюкобонд»."
+        },
+        {
+          "q": "Чем отличаются панели PE, B1 и A2?",
+          "a": "Отличие — в сердечнике. PE — полиэтиленовый сердечник для общего применения и малоэтажных объектов. B1 / FR-B1 — огнестойкий сердечник с минеральным наполнителем для общественных и коммерческих зданий. A2 / FR-A2 — негорючий минеральный сердечник для высотных зданий и фасадов со строгими требованиями пожарной безопасности."
+        },
+        {
+          "q": "Какие цвета и фактуры есть у ALSTAR?",
+          "a": "Панели ALSTAR выпускаются в матовом, глянцевом, зеркальном исполнении, металлик, под дерево, под мрамор, с блеском и в эксклюзивных фактурах. Полный каталог цветов и образцы — по запросу."
+        },
+        {
+          "q": "Где производятся панели ALSTAR?",
+          "a": "С 2013 года ALSTAR производит алюминиевые композитные панели на собственном производстве в Узбекистане; в команде более 100 сотрудников."
+        },
+        {
+          "q": "Как запросить цену или образец?",
+          "a": "Позвоните по номеру +998 77 000 87 00 или напишите на info@alstar.uz. Укажите тип объекта, тип панели (PE, B1 или A2), фактуру и примерную площадь в м² — мы подготовим коммерческое предложение или отправим образцы."
+        },
+        {
+          "q": "Предоставляете ли вы техническую документацию?",
+          "a": "Да. Технические паспорта, инструкции по монтажу, сертификаты и документы по пожарной безопасности доступны в нашем Техническом центре и по запросу."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Давайте создадим что-то выдающееся.",
+      "partnerBefore": "Выбирайте",
+      "partnerAfter": "для вашего следующего проекта.",
+      "touch": "Связаться",
+      "quote": "Запросить цену",
+      "sample": "Запросить образец",
+      "technical": "Технический вопрос",
+      "phoneLabel": "Телефон",
+      "emailLabel": "Email"
+    },
+    "footer": {
+      "rights": "Все права защищены.",
+      "navLabel": "Меню в подвале"
+    }
+  },
+  "en": {
+    "meta": {
+      "title": "ALSTAR — Aluminium Composite Panels (ACP) | Manufacturer in Uzbekistan",
+      "description": "ALSTAR manufactures premium aluminium composite panels: PE, fire-retardant B1 / FR-B1 and non-combustible A2 / FR-A2 cores in matte, glossy, mirror, wood and marble finishes for architectural façades.",
+      "keywords": "aluminium composite panel, ACP, alucobond, ACP Uzbekistan, facade panels, FR A2 panel, B1 fire retardant panel, ventilated facade, ALSTAR",
+      "ogImageAlt": "ALSTAR aluminium composite panel façade at dusk"
+    },
+    "nav": {
+      "label": "Main navigation",
+      "about": "About",
+      "products": "Products",
+      "colours": "Colours & Finishes",
+      "projects": "Projects",
+      "news": "News & Insights",
+      "technical": "Technical",
+      "faq": "FAQ",
+      "contact": "Contact",
+      "cta": "Get in touch",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "language": "Language",
+      "skip": "Skip to content",
+      "home": "ALSTAR — home"
+    },
+    "hero": {
+      "kicker": "Premium aluminium composite panels",
+      "title": [
+        "BUILT TO",
+        "INSPIRE.",
+        "ENGINEERED",
+        "TO PROTECT."
+      ],
+      "accentLine": 1,
+      "copy": "High-performance aluminium composite panels engineered for architectural excellence, refined surfaces and demanding façades.",
+      "primary": "Explore products",
+      "secondary": "Watch intro",
+      "status": "ALSTAR · Architectural materials",
+      "orbit": [
+        "Scroll",
+        "to explore"
+      ],
+      "rail": "ALSTAR / 2026 — MATERIAL · ARCHITECTURE · PERFORMANCE",
+      "imageAlt": "Modern building clad with ALSTAR aluminium composite panels at dusk"
+    },
+    "stats": {
+      "years": "Years of experience",
+      "facility": "m² production facility",
+      "projects": "Projects completed",
+      "team": "Team members"
+    },
+    "why": {
+      "title": "Why ALSTAR",
+      "copy": "Since 2013, we have been manufacturing aluminium composite panels that combine aesthetics, safety and durability — engineered for the demands of modern architecture.",
+      "cta": "Our story",
+      "imageAlt": "ALSTAR aluminium composite panel production facility"
+    },
+    "products": {
+      "title": "Products overview",
+      "aside": [
+        "Engineered for every need.",
+        "Certified for every standard."
+      ],
+      "cta": "View all products",
+      "details": "View details",
+      "items": [
+        {
+          "id": "pe",
+          "type": "Standard core",
+          "name": "PE",
+          "desc": "Standard performance for everyday architectural applications.",
+          "spec": "General use · PE core",
+          "imageAlt": "PE aluminium composite panel with polyethylene core"
+        },
+        {
+          "id": "b1",
+          "type": "Fire-retardant core",
+          "name": "B1 / FR-B1",
+          "desc": "Engineered core formulation for enhanced fire resistance.",
+          "spec": "Fire-retardant core · B1",
+          "imageAlt": "B1 / FR-B1 fire-retardant aluminium composite panel"
+        },
+        {
+          "id": "a2",
+          "type": "Mineral core",
+          "name": "A2 / FR-A2",
+          "desc": "Non-combustible core for high-rise and demanding façades.",
+          "spec": "Non-combustible core · A2",
+          "imageAlt": "A2 / FR-A2 non-combustible mineral-core aluminium composite panel"
+        }
+      ]
+    },
+    "colours": {
+      "title": "Colours & Finishes",
+      "copy": "Choose the colour and texture that suit your project’s style.",
+      "cta": "View all colours",
+      "items": [
+        {
+          "id": "matte",
+          "name": "Matte"
+        },
+        {
+          "id": "glossy",
+          "name": "Glossy"
+        },
+        {
+          "id": "mirror",
+          "name": "Mirror"
+        },
+        {
+          "id": "metallic",
+          "name": "Metallic"
+        },
+        {
+          "id": "wood",
+          "name": "Wood"
+        },
+        {
+          "id": "marble",
+          "name": "Marble"
+        },
+        {
+          "id": "sparkling",
+          "name": "Sparkling"
+        },
+        {
+          "id": "exclusive",
+          "name": "Exclusive"
+        }
+      ],
+      "altSuffix": "finish aluminium composite panel"
+    },
+    "projects": {
+      "title": "Projects",
+      "copy": "A cinematic look at façades built with premium architectural materials.",
+      "cta": "View all projects",
+      "featured": "Featured",
+      "tag": "Conceptual visual",
+      "items": [
+        {
+          "id": "commercial",
+          "title": "Commercial Façade",
+          "alt": "Commercial building façade with aluminium composite panels"
+        },
+        {
+          "id": "shopping",
+          "title": "Shopping Complex",
+          "alt": "Shopping complex façade clad with ACP"
+        },
+        {
+          "id": "office",
+          "title": "Office Building",
+          "alt": "Office building with aluminium composite façade"
+        },
+        {
+          "id": "institutional",
+          "title": "Institutional Building",
+          "alt": "Institutional building façade with ACP cladding"
+        }
+      ]
+    },
+    "news": {
+      "title": "News & Insights",
+      "cta": "View all articles",
+      "readMore": "Read more",
+      "feature": {
+        "cat": "ACP / Material education",
+        "title": "What Is Aluminium Composite Panel?",
+        "alt": "Close-up of an aluminium composite panel façade"
+      },
+      "items": [
+        {
+          "id": "fire",
+          "cat": "Fire safety",
+          "title": "PE vs B1 vs A2: What Is the Difference?",
+          "alt": "Façade fire safety"
+        },
+        {
+          "id": "manufacturing",
+          "cat": "Technical",
+          "title": "How ACP Is Manufactured",
+          "alt": "Aluminium composite panel manufacturing line"
+        },
+        {
+          "id": "finish",
+          "cat": "Colours & Finishes",
+          "title": "How Surface Finish Changes Architectural Character",
+          "alt": "Different ACP surface finishes"
+        }
+      ]
+    },
+    "technical": {
+      "title": "Technical center",
+      "aside": [
+        "All technical information",
+        "in one place."
+      ],
+      "cta": "Explore center",
+      "open": "Open",
+      "items": [
+        {
+          "id": "datasheets",
+          "title": "Technical Datasheets"
+        },
+        {
+          "id": "installation",
+          "title": "Installation Guidelines"
+        },
+        {
+          "id": "certificates",
+          "title": "Certificates"
+        },
+        {
+          "id": "fire",
+          "title": "Fire Safety Documentation"
+        },
+        {
+          "id": "downloads",
+          "title": "Downloads"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "intro": "Short answers about aluminium composite panels, fire classes, finishes and ordering from ALSTAR.",
+      "items": [
+        {
+          "q": "What is an aluminium composite panel (ACP)?",
+          "a": "An aluminium composite panel is a sandwich panel made of two thin aluminium sheets bonded to a core. It is light, rigid, flat and weather-resistant, and is used for ventilated façades, cladding, signage and interiors. In Uzbekistan and the CIS it is often called \"alucobond\"."
+        },
+        {
+          "q": "What is the difference between PE, B1 and A2 panels?",
+          "a": "The difference is the core. PE has a polyethylene core for general use and low-rise projects. B1 / FR-B1 has a fire-retardant, mineral-filled core for public and commercial buildings. A2 / FR-A2 has a mineral core with non-combustible fire performance for high-rise buildings and façades with strict fire-safety requirements."
+        },
+        {
+          "q": "Which colours and finishes does ALSTAR offer?",
+          "a": "ALSTAR panels are available in matte, glossy, mirror, metallic, wood, marble, sparkling and exclusive finishes. Contact us for the full colour catalogue and samples."
+        },
+        {
+          "q": "Where are ALSTAR panels produced?",
+          "a": "ALSTAR has been manufacturing aluminium composite panels since 2013 at its own production facility in Uzbekistan, with a team of more than 100 people."
+        },
+        {
+          "q": "How do I request a quote or a sample?",
+          "a": "Call +998 77 000 87 00 or write to info@alstar.uz. Tell us the project type, the panel type (PE, B1 or A2), the finish and the approximate area in m², and we will prepare a quote or send samples."
+        },
+        {
+          "q": "Do you provide technical documentation?",
+          "a": "Yes. Technical datasheets, installation guidelines, certificates and fire-safety documentation are available in our Technical Center and on request."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Let’s build something remarkable.",
+      "partnerBefore": "Partner with",
+      "partnerAfter": "for your next project.",
+      "touch": "Get in touch",
+      "quote": "Request a quote",
+      "sample": "Request a sample",
+      "technical": "Technical inquiry",
+      "phoneLabel": "Phone",
+      "emailLabel": "Email"
+    },
+    "footer": {
+      "rights": "All rights reserved.",
+      "navLabel": "Footer navigation"
+    }
+  }
+}
