@@ -68,7 +68,17 @@ class FinishVariantViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
     pagination_class = None
     filter_backends = [filters.SearchFilter]
-    search_fields = ["code", "ral", "name_uz", "name_ru", "name_en"]
+    search_fields = [
+        "code",
+        "ral",
+        "kind",
+        "name_uz",
+        "name_ru",
+        "name_en",
+        "finish__name_uz",
+        "finish__name_ru",
+        "finish__name_en",
+    ]
 
     def get_queryset(self):
         qs = (

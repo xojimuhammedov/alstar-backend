@@ -1,0 +1,695 @@
+{
+  "_comment": "alstar-web/src/content/colourCatalog.ts dan (seed/sync_from_web.mjs). Tartib — bosma katalog sahifalari bo'yicha.",
+  "finishes": [
+    {
+      "slug": "matte",
+      "name": {
+        "uz": "Mat ranglar",
+        "ru": "Матовые цвета",
+        "en": "Matte colours"
+      },
+      "image": "finish-matte",
+      "variants": [
+        {
+          "slug": "matte-als-012",
+          "code": "ALS-012",
+          "ral": "RAL 9003",
+          "kind": "",
+          "name": {
+            "ru": "Сигнально-белый",
+            "uz": "Signal oq",
+            "en": "Signal White"
+          },
+          "featured": false,
+          "image": "colour-matte-als-012"
+        },
+        {
+          "slug": "matte-als-024",
+          "code": "ALS-024",
+          "ral": "RAL 1013",
+          "kind": "",
+          "name": {
+            "ru": "Жемчужно-белый",
+            "uz": "Marvarid oq",
+            "en": "Pearl White"
+          },
+          "featured": false,
+          "image": "colour-matte-als-024"
+        },
+        {
+          "slug": "matte-als-048",
+          "code": "ALS-048",
+          "ral": "RAL 1015",
+          "kind": "",
+          "name": {
+            "ru": "Слоновая кость",
+            "uz": "Fil suyagi",
+            "en": "Light Ivory"
+          },
+          "featured": false,
+          "image": "colour-matte-als-048"
+        },
+        {
+          "slug": "matte-als-013",
+          "code": "ALS-013",
+          "ral": "RAL 1021",
+          "kind": "",
+          "name": {
+            "ru": "Рапсово-жёлтый",
+            "uz": "Raps sarig‘i",
+            "en": "Colza Yellow"
+          },
+          "featured": false,
+          "image": "colour-matte-als-013"
+        },
+        {
+          "slug": "matte-als-006",
+          "code": "ALS-006",
+          "ral": "RAL 2009",
+          "kind": "",
+          "name": {
+            "ru": "Транспортно-оранжевый",
+            "uz": "Transport to‘q sariq",
+            "en": "Traffic Orange"
+          },
+          "featured": false,
+          "image": "colour-matte-als-006"
+        },
+        {
+          "slug": "matte-als-031",
+          "code": "ALS-031",
+          "ral": "RAL 3004",
+          "kind": "",
+          "name": {
+            "ru": "Пурпурно-красный",
+            "uz": "Purpur qizil",
+            "en": "Purple Red"
+          },
+          "featured": false,
+          "image": "colour-matte-als-031"
+        },
+        {
+          "slug": "matte-als-016-1",
+          "code": "ALS-016/1",
+          "ral": "RAL 6039",
+          "kind": "",
+          "name": {
+            "ru": "Фисташковый",
+            "uz": "Pista rang",
+            "en": "Pistachio"
+          },
+          "featured": false,
+          "image": "colour-matte-als-016-1"
+        },
+        {
+          "slug": "matte-als-014",
+          "code": "ALS-014",
+          "ral": "RAL 6037",
+          "kind": "",
+          "name": {
+            "ru": "Зелёный",
+            "uz": "Yashil",
+            "en": "Green"
+          },
+          "featured": false,
+          "image": "colour-matte-als-014"
+        },
+        {
+          "slug": "matte-als-016",
+          "code": "ALS-016",
+          "ral": "RAL 6016",
+          "kind": "",
+          "name": {
+            "ru": "Бирюзово-зелёный",
+            "uz": "Firuza-yashil",
+            "en": "Turquoise Green"
+          },
+          "featured": false,
+          "image": "colour-matte-als-016"
+        },
+        {
+          "slug": "matte-als-022",
+          "code": "ALS-022",
+          "ral": "RAL 5015",
+          "kind": "",
+          "name": {
+            "ru": "Небесно-синий",
+            "uz": "Osmon ko‘k",
+            "en": "Sky Blue"
+          },
+          "featured": false,
+          "image": "colour-matte-als-022"
+        },
+        {
+          "slug": "matte-als-032",
+          "code": "ALS-032",
+          "ral": "RAL 4001",
+          "kind": "",
+          "name": {
+            "ru": "Красно-сиреневый",
+            "uz": "Qizil siren",
+            "en": "Red Lilac"
+          },
+          "featured": false,
+          "image": "colour-matte-als-032"
+        },
+        {
+          "slug": "matte-als-015",
+          "code": "ALS-015",
+          "ral": "RAL 8017",
+          "kind": "",
+          "name": {
+            "ru": "Шоколадно-коричневый",
+            "uz": "Shokolad jigarrang",
+            "en": "Chocolate Brown"
+          },
+          "featured": false,
+          "image": "colour-matte-als-015"
+        },
+        {
+          "slug": "matte-als-049",
+          "code": "ALS-049",
+          "ral": "RAL 7035",
+          "kind": "",
+          "name": {
+            "ru": "Светло-серый",
+            "uz": "Och kulrang",
+            "en": "Light Grey"
+          },
+          "featured": false,
+          "image": "colour-matte-als-049"
+        },
+        {
+          "slug": "matte-als-028",
+          "code": "ALS-028",
+          "ral": "RAL 7016",
+          "kind": "",
+          "name": {
+            "ru": "Антрацитово-серый",
+            "uz": "Antratsit kulrang",
+            "en": "Anthracite Grey"
+          },
+          "featured": true,
+          "image": "colour-matte-als-028"
+        },
+        {
+          "slug": "matte-als-030",
+          "code": "ALS-030",
+          "ral": "RAL 9005",
+          "kind": "",
+          "name": {
+            "ru": "Глубокий чёрный",
+            "uz": "Chuqur qora",
+            "en": "Jet Black"
+          },
+          "featured": false,
+          "image": "colour-matte-als-030"
+        }
+      ]
+    },
+    {
+      "slug": "glossy",
+      "name": {
+        "uz": "Yaltiroq ranglar",
+        "ru": "Глянцевые цвета",
+        "en": "Glossy colours"
+      },
+      "image": "finish-glossy",
+      "variants": [
+        {
+          "slug": "glossy-als-002",
+          "code": "ALS-002",
+          "ral": "RAL 1013",
+          "kind": "",
+          "name": {
+            "ru": "Жемчужно-белый",
+            "uz": "Marvarid oq",
+            "en": "Pearl White"
+          },
+          "featured": false,
+          "image": "colour-glossy-als-002"
+        },
+        {
+          "slug": "glossy-als-005",
+          "code": "ALS-005",
+          "ral": "RAL 3020",
+          "kind": "",
+          "name": {
+            "ru": "Транспортно-красный",
+            "uz": "Transport qizil",
+            "en": "Traffic Red"
+          },
+          "featured": false,
+          "image": "colour-glossy-als-005"
+        },
+        {
+          "slug": "glossy-als-004",
+          "code": "ALS-004",
+          "ral": "RAL 5002",
+          "kind": "",
+          "name": {
+            "ru": "Ультрамарин",
+            "uz": "Ultramarin",
+            "en": "Ultramarine Blue"
+          },
+          "featured": false,
+          "image": "colour-glossy-als-004"
+        },
+        {
+          "slug": "glossy-als-023",
+          "code": "ALS-023",
+          "ral": "RAL 6027",
+          "kind": "",
+          "name": {
+            "ru": "Светло-зелёный",
+            "uz": "Och yashil",
+            "en": "Light Green"
+          },
+          "featured": false,
+          "image": "colour-glossy-als-023"
+        },
+        {
+          "slug": "glossy-als-050",
+          "code": "ALS-050",
+          "ral": "RAL 7016",
+          "kind": "",
+          "name": {
+            "ru": "Антрацитово-серый",
+            "uz": "Antratsit kulrang",
+            "en": "Anthracite Grey"
+          },
+          "featured": false,
+          "image": "colour-glossy-als-050"
+        },
+        {
+          "slug": "glossy-als-007",
+          "code": "ALS-007",
+          "ral": "RAL 8017",
+          "kind": "",
+          "name": {
+            "ru": "Шоколадно-коричневый",
+            "uz": "Shokolad jigarrang",
+            "en": "Chocolate Brown"
+          },
+          "featured": false,
+          "image": "colour-glossy-als-007"
+        },
+        {
+          "slug": "glossy-als-001",
+          "code": "ALS-001",
+          "ral": "RAL 9003",
+          "kind": "",
+          "name": {
+            "ru": "Сигнально-белый",
+            "uz": "Signal oq",
+            "en": "Signal White"
+          },
+          "featured": false,
+          "image": "colour-glossy-als-001"
+        },
+        {
+          "slug": "glossy-als-009",
+          "code": "ALS-009",
+          "ral": "RAL 9005",
+          "kind": "",
+          "name": {
+            "ru": "Глубокий чёрный",
+            "uz": "Chuqur qora",
+            "en": "Jet Black"
+          },
+          "featured": true,
+          "image": "colour-glossy-als-009"
+        }
+      ]
+    },
+    {
+      "slug": "metallic",
+      "name": {
+        "uz": "Metallik ranglar",
+        "ru": "Цвета металлик",
+        "en": "Metallic colours"
+      },
+      "image": "finish-metallic",
+      "variants": [
+        {
+          "slug": "metallic-als-033",
+          "code": "ALS-033",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Шампань",
+            "uz": "Shampan",
+            "en": "Champagne"
+          },
+          "featured": false,
+          "image": "colour-metallic-als-033"
+        },
+        {
+          "slug": "metallic-als-051",
+          "code": "ALS-051",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Золото",
+            "uz": "Oltin",
+            "en": "Gold"
+          },
+          "featured": false,
+          "image": "colour-metallic-als-051"
+        },
+        {
+          "slug": "metallic-als-003",
+          "code": "ALS-003",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Бронза",
+            "uz": "Bronza",
+            "en": "Bronze"
+          },
+          "featured": false,
+          "image": "colour-metallic-als-003"
+        },
+        {
+          "slug": "metallic-als-008",
+          "code": "ALS-008",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Ярко-серебряный лёд",
+            "uz": "Yorqin kumush muz",
+            "en": "Bright Silver Ice"
+          },
+          "featured": true,
+          "image": "colour-metallic-als-008"
+        },
+        {
+          "slug": "metallic-als-045",
+          "code": "ALS-045",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Тёмно-серый металлик",
+            "uz": "To‘q kulrang metallik",
+            "en": "Dark Grey Metallic"
+          },
+          "featured": false,
+          "image": "colour-metallic-als-045"
+        },
+        {
+          "slug": "metallic-als-010",
+          "code": "ALS-010",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Изумрудный металлик",
+            "uz": "Zumrad metallik",
+            "en": "Emerald Metallic"
+          },
+          "featured": false,
+          "image": "colour-metallic-als-010"
+        }
+      ]
+    },
+    {
+      "slug": "special",
+      "name": {
+        "uz": "Ko‘zgu · Sparkling · Brush",
+        "ru": "Mirror · Sparkling · Brush",
+        "en": "Mirror · Sparkling · Brush"
+      },
+      "image": "finish-mirror",
+      "variants": [
+        {
+          "slug": "special-als-025",
+          "code": "ALS-025",
+          "ral": "",
+          "kind": "Mirror",
+          "name": {
+            "ru": "Серебряное зеркало",
+            "uz": "Kumush ko‘zgu",
+            "en": "Silver Mirror"
+          },
+          "featured": false,
+          "image": "colour-special-als-025"
+        },
+        {
+          "slug": "special-als-026",
+          "code": "ALS-026",
+          "ral": "",
+          "kind": "Mirror",
+          "name": {
+            "ru": "Золотое зеркало",
+            "uz": "Oltin ko‘zgu",
+            "en": "Gold Mirror"
+          },
+          "featured": true,
+          "image": "colour-special-als-026"
+        },
+        {
+          "slug": "special-als-044",
+          "code": "ALS-044",
+          "ral": "",
+          "kind": "Sparkling",
+          "name": {
+            "ru": "Спарклинг",
+            "uz": "Sparkling",
+            "en": "Sparkling"
+          },
+          "featured": false,
+          "image": "colour-special-als-044"
+        },
+        {
+          "slug": "special-als-034",
+          "code": "ALS-034",
+          "ral": "",
+          "kind": "Brush",
+          "name": {
+            "ru": "Золотой штрих",
+            "uz": "Oltin shtrix",
+            "en": "Gold Brush"
+          },
+          "featured": false,
+          "image": "colour-special-als-034"
+        }
+      ]
+    },
+    {
+      "slug": "wood",
+      "name": {
+        "uz": "Yog‘och teksturasi",
+        "ru": "Текстура дерева",
+        "en": "Wood texture"
+      },
+      "image": "finish-wood",
+      "variants": [
+        {
+          "slug": "wood-als-046",
+          "code": "ALS-046",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Дуб 2022",
+            "uz": "Eman 2022",
+            "en": "Oak 2022"
+          },
+          "featured": false,
+          "image": "colour-wood-als-046"
+        },
+        {
+          "slug": "wood-als-036",
+          "code": "ALS-036",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Дуб шершавый",
+            "uz": "G‘adir-budir eman",
+            "en": "Rough Oak"
+          },
+          "featured": false,
+          "image": "colour-wood-als-036"
+        },
+        {
+          "slug": "wood-als-037",
+          "code": "ALS-037",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Дуб серый",
+            "uz": "Kulrang eman",
+            "en": "Grey Oak"
+          },
+          "featured": false,
+          "image": "colour-wood-als-037"
+        },
+        {
+          "slug": "wood-als-029",
+          "code": "ALS-029",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Дуб золотой",
+            "uz": "Oltin eman",
+            "en": "Golden Oak"
+          },
+          "featured": true,
+          "image": "colour-wood-als-029"
+        },
+        {
+          "slug": "wood-als-040",
+          "code": "ALS-040",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Дуб мокко",
+            "uz": "Mokko eman",
+            "en": "Mocha Oak"
+          },
+          "featured": false,
+          "image": "colour-wood-als-040"
+        },
+        {
+          "slug": "wood-als-054",
+          "code": "ALS-054",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Дуб 2023",
+            "uz": "Eman 2023",
+            "en": "Oak 2023"
+          },
+          "featured": false,
+          "image": "colour-wood-als-054"
+        }
+      ]
+    },
+    {
+      "slug": "marble",
+      "name": {
+        "uz": "Marmar teksturasi",
+        "ru": "Текстура мрамора",
+        "en": "Marble texture"
+      },
+      "image": "finish-marble",
+      "variants": [
+        {
+          "slug": "marble-als-035",
+          "code": "ALS-035",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Белый мрамор",
+            "uz": "Oq marmar",
+            "en": "White Marble"
+          },
+          "featured": false,
+          "image": "colour-marble-als-035"
+        },
+        {
+          "slug": "marble-als-052",
+          "code": "ALS-052",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Чёрный мрамор",
+            "uz": "Qora marmar",
+            "en": "Black Marble"
+          },
+          "featured": true,
+          "image": "colour-marble-als-052"
+        },
+        {
+          "slug": "marble-als-027",
+          "code": "ALS-027",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Травертин",
+            "uz": "Travertin",
+            "en": "Travertine"
+          },
+          "featured": false,
+          "image": "colour-marble-als-027"
+        },
+        {
+          "slug": "marble-als-027-1",
+          "code": "ALS-027/1",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Травертин 3D",
+            "uz": "Travertin 3D",
+            "en": "Travertine 3D"
+          },
+          "featured": false,
+          "image": "colour-marble-als-027-1"
+        },
+        {
+          "slug": "marble-als-038",
+          "code": "ALS-038",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Красная индия",
+            "uz": "Qizil Hindiston",
+            "en": "Red India"
+          },
+          "featured": false,
+          "image": "colour-marble-als-038"
+        },
+        {
+          "slug": "marble-als-039",
+          "code": "ALS-039",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Фиолетовая индия",
+            "uz": "Binafsha Hindiston",
+            "en": "Purple India"
+          },
+          "featured": false,
+          "image": "colour-marble-als-039"
+        },
+        {
+          "slug": "marble-als-050",
+          "code": "ALS-050",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Мрамор США",
+            "uz": "AQSH marmari",
+            "en": "US Marble"
+          },
+          "featured": false,
+          "image": "colour-marble-als-050"
+        },
+        {
+          "slug": "marble-als-020",
+          "code": "ALS-020",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Красный гранит",
+            "uz": "Qizil granit",
+            "en": "Red Granite"
+          },
+          "featured": false,
+          "image": "colour-marble-als-020"
+        },
+        {
+          "slug": "marble-als-019",
+          "code": "ALS-019",
+          "ral": "",
+          "kind": "",
+          "name": {
+            "ru": "Коричневый гранит",
+            "uz": "Jigarrang granit",
+            "en": "Brown Granite"
+          },
+          "featured": false,
+          "image": "colour-marble-als-019"
+        }
+      ]
+    }
+  ]
+}

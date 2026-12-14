@@ -6,7 +6,7 @@ from apps.catalog.models import Finish, FinishVariant, Product, TechnicalSection
 from apps.core.models import Faq, SiteSettings
 from apps.leads.models import Lead
 from apps.news.models import News
-from apps.projects.models import Project
+from apps.projects.models import Project, ProjectImage, ProjectShot
 
 pytestmark = pytest.mark.django_db
 
@@ -17,6 +17,7 @@ ADMIN_MODELS = [
     ("catalog", "technicalsection"),
     ("catalog", "technicaldocument"),
     ("projects", "project"),
+    ("projects", "projectshot"),
     ("news", "news"),
     ("core", "faq"),
     ("leads", "lead"),
@@ -32,6 +33,8 @@ def counts():
             Finish,
             FinishVariant,
             Project,
+            ProjectImage,
+            ProjectShot,
             News,
             TechnicalSection,
             Faq,
@@ -44,9 +47,11 @@ def test_seed_is_idempotent(seeded):
     first = counts()
     assert first == {
         "Product": 3,
-        "Finish": 8,
-        "FinishVariant": 41,
-        "Project": 4,
+        "Finish": 6,
+        "FinishVariant": 48,
+        "Project": 7,
+        "ProjectImage": 14,
+        "ProjectShot": 21,
         "News": 4,
         "TechnicalSection": 5,
         "Faq": 6,
@@ -69,6 +74,36 @@ def test_seed_attaches_images(seeded):
     assert all(p.image for p in Product.objects.all())
     assert all(s.icon for s in TechnicalSection.objects.all())
     assert all(v.image.name.endswith(".webp") for v in FinishVariant.objects.all())
+    assert all(p.image for p in Project.objects.all())
+    assert all(p.images.count() == 2 for p in Project.objects.all())
+    assert all(s.image.name.endswith(".webp") for s in ProjectShot.objects.all())
+
+
+def test_seed_turns_old_finish_cards_into_catalogue_groups(db, client):
+    """A database seeded on 13 Nov: the plain seed (no --update) renames and reorders."""
+    Finish.objects.create(slug="matte", name_uz="Mat ranglar", order=0)
+    Finish.objects.create(slug="mirror", name_uz="Ko‘zgu effektli ranglar", order=2)
+    Finish.objects.create(slug="metallic", name_uz="Metallik ranglar", order=3)
+    Finish.objects.create(slug="wood", name_uz="Yog‘och naqshlari", order=4)
+    Finish.objects.create(slug="marble", name_uz="Tahrirlangan nom", order=5)
+    call_command("seed_alstar", "--no-admin", verbosity=0)
+    data = client.get("/api/finishes/?lang=uz").json()
+    assert [f["slug"] for f in data] == ["matte", "glossy", "metallic", "special", "wood", "marble"]
+    names = {f["slug"]: f["name"] for f in data}
+    assert names["wood"] == "Yog‘och teksturasi"
+    assert names["marble"] == "Tahrirlangan nom"  # an admin edit is kept
+    assert client.get("/api/finishes/wood/?lang=ru").json()["name"] == "Текстура дерева"
+
+
+def test_seed_retires_legacy_samples(seeded):
+    """Rows of the 13 Nov sample seed are switched off, never deleted."""
+    old = Project.objects.create(slug="commercial", title_uz="Tijorat binosi fasadi")
+    Finish.objects.create(slug="exclusive", name_uz="Eksklyuziv ranglar")
+    call_command("seed_alstar", "--no-admin", verbosity=0)
+    old.refresh_from_db()
+    assert old.is_active is False
+    assert Finish.objects.get(slug="exclusive").is_active is False
+    assert Project.objects.filter(is_active=True).count() == 7
 
 
 def test_seed_creates_admin_from_env(db, monkeypatch, django_user_model):
@@ -94,7 +129,8 @@ def test_admin_changelist_and_add(client, superuser, seeded, app, model):
         (Product, {"slug": "a2"}),
         (Finish, {"slug": "wood"}),
         (FinishVariant, {"code": "ALS-029"}),
-        (Project, {"slug": "office"}),
+        (Project, {"slug": "bodomzor"}),
+        (ProjectShot, {"order": 0}),
         (News, {"slug": "pe-vs-b1-vs-a2"}),
         (TechnicalSection, {"slug": "fire"}),
     ],

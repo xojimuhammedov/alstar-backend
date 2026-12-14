@@ -2,6 +2,7 @@ import pytest
 
 from apps.catalog.models import Product, TechnicalDocument, TechnicalSection
 from apps.news.models import News
+from apps.projects.models import Project
 
 pytestmark = pytest.mark.django_db
 
@@ -57,7 +58,8 @@ def test_inactive_product_is_hidden(api, seeded):
 
 def test_finishes(api, seeded):
     data = api.get("/api/finishes/?lang=uz").json()
-    assert len(data) == 8
+    # The six groups of the printed catalogue, in its page order.
+    assert [f["slug"] for f in data] == ["matte", "glossy", "metallic", "special", "wood", "marble"]
     assert data[0] == {**data[0], "slug": "matte", "name": "Mat ranglar"}
     assert api.get("/api/finishes/wood/").status_code == 200
 
@@ -65,12 +67,22 @@ def test_finishes(api, seeded):
 def test_finishes_include_variants(api, seeded):
     data = {f["slug"]: f for f in api.get("/api/finishes/?lang=ru").json()}
     matte = data["matte"]
-    assert matte["variants_count"] == len(matte["variants"]) == 10
+    assert matte["variants_count"] == len(matte["variants"]) == 15
     assert matte["featured"]["code"] == "ALS-028"
     assert matte["featured"]["name"] == "Антрацитово-серый"
     assert matte["variants"][0]["finish"] == "matte"
+    assert matte["variants"][0]["code"] == "ALS-012"
+    assert matte["variants"][0]["slug"] == "matte-als-012"
+    assert matte["variants"][0]["ral"] == "RAL 9003"
     assert matte["variants"][0]["image"].endswith(".webp")
-    assert sum(f["variants_count"] for f in data.values()) == 41
+    assert sum(f["variants_count"] for f in data.values()) == 48
+    special = data["special"]["variants"]
+    assert [(v["code"], v["ral"], v["kind"]) for v in special] == [
+        ("ALS-025", "", "Mirror"),
+        ("ALS-026", "", "Mirror"),
+        ("ALS-044", "", "Sparkling"),
+        ("ALS-034", "", "Brush"),
+    ]
 
 
 def test_inactive_variant_is_hidden(api, seeded):
@@ -78,23 +90,27 @@ def test_inactive_variant_is_hidden(api, seeded):
 
     FinishVariant.objects.filter(code="ALS-028").update(is_active=False)
     matte = api.get("/api/finishes/matte/?lang=uz").json()
-    assert matte["variants_count"] == 9
+    assert matte["variants_count"] == 14
     # Featured falls back to the first remaining colour.
     assert matte["featured"]["code"] == matte["variants"][0]["code"]
 
 
 def test_finish_variants_filter_and_search(api, seeded):
-    assert len(api.get("/api/finish-variants/").json()) == 41
+    assert len(api.get("/api/finish-variants/").json()) == 48
     wood = api.get("/api/finish-variants/?finish=wood&lang=en").json()
     assert len(wood) == 6 and {v["finish"] for v in wood} == {"wood"}
-    assert wood[0]["name"] == "Golden Oak"
-    both = api.get("/api/finish-variants/?finish=mirror,exclusive").json()
-    assert {v["code"] for v in both} == {"ALS-025", "ALS-026", "ALS-051"}
-    assert [v["code"] for v in api.get("/api/finish-variants/?search=7016").json()] == ["ALS-050"]
-    assert len(api.get("/api/finish-variants/?search=мрамор").json()) == 3
-    # Duplicate catalogue codes (ALS-035 ×2) still get distinct slugs.
-    slugs = [v["slug"] for v in api.get("/api/finish-variants/?search=ALS-035").json()]
-    assert len(slugs) == len(set(slugs)) == 2
+    assert wood[0]["name"] == "Oak 2022"
+    both = api.get("/api/finish-variants/?finish=special,wood").json()
+    assert len(both) == 10
+    # Matte and glossy anthracite share RAL 7016; catalogue order is kept.
+    found = api.get("/api/finish-variants/?search=7016").json()
+    assert [v["slug"] for v in found] == ["matte-als-028", "glossy-als-050"]
+    # The group name matches too, as in the site's static search: all nine marbles.
+    assert len(api.get("/api/finish-variants/?search=мрамор").json()) == 9
+    assert [v["code"] for v in api.get("/api/finish-variants/?search=штрих").json()] == ["ALS-034"]
+    # ALS-050 is printed twice in the catalogue (glossy and marble): distinct slugs.
+    slugs = [v["slug"] for v in api.get("/api/finish-variants/?search=ALS-050").json()]
+    assert slugs == ["glossy-als-050", "marble-als-050"]
 
 
 def test_variants_of_inactive_finish_are_hidden(api, seeded):
@@ -107,13 +123,39 @@ def test_variants_of_inactive_finish_are_hidden(api, seeded):
 def test_projects_list_and_detail(api, seeded):
     res = api.get("/api/projects/")
     body = res.json()
-    assert body["count"] == 4
+    assert body["count"] == 7
+    assert [p["slug"] for p in body["results"]] == [
+        "nyuport-g1",
+        "oqtepa-lavash",
+        "kumushkon",
+        "ornament",
+        "pavilion",
+        "bodomzor",
+        "turkiston",
+    ]
     assert body["results"][0]["is_featured"] is True
+    assert body["results"][0]["is_concept"] is False
     featured = api.get("/api/projects/?is_featured=true").json()
     assert featured["count"] == 1
-    detail = api.get("/api/projects/commercial/?lang=en").json()
-    assert detail["title"] == "Commercial Façade"
-    assert detail["images"] == [] and detail["products"] == []
+    detail = api.get("/api/projects/bodomzor/?lang=en").json()
+    assert detail["title"] == "Office building in Bodomzor"
+    assert detail["finish"] == "White and anthracite G1 low-flammability panels"
+    assert detail["image"].endswith(".webp")
+    assert [i["order"] for i in detail["images"]] == [1, 2]
+    assert detail["products"] == []
+    uz = api.get("/api/projects/?lang=uz").json()["results"][0]
+    assert uz["finish"].startswith("G1")
+
+
+def test_project_shots(api, seeded):
+    shots = api.get("/api/project-shots/?lang=ru").json()
+    assert len(shots) == 21
+    assert shots[0] == {**shots[0], "project": "nyuport-g1", "is_wide": False}
+    assert shots[0]["project_title"] == "Жилой комплекс «Newport»"
+    assert [i for i, s in enumerate(shots) if s["is_wide"]] == [4, 9, 14]
+    assert len(api.get("/api/project-shots/?project=pavilion").json()) == 5
+    Project.objects.filter(slug="pavilion").update(is_active=False)
+    assert len(api.get("/api/project-shots/").json()) == 16
 
 
 def test_news_list_featured_first_and_detail(api, seeded):
@@ -185,7 +227,7 @@ def test_home_aggregates_everything(api, seeded):
     data = api.get("/api/home/?lang=uz").json()
     assert set(data) == {"site", "products", "finishes", "projects", "news", "technical", "faq"}
     assert len(data["products"]) == 3
-    assert len(data["finishes"]) == 8
+    assert len(data["finishes"]) == 6
     assert len(data["news"]) == 4
     assert data["products"][0]["name"] == "ALSTAR PE"
 

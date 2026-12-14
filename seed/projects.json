@@ -1,0 +1,238 @@
+{
+  "_comment": "alstar-web/src/content/projects.ts dan (seed/sync_from_web.mjs). Rasm 1 — asosiy, 2–3 — galereya.",
+  "projects": [
+    {
+      "slug": "nyuport-g1",
+      "title": {
+        "uz": "“Newport” turar-joy majmuasi",
+        "ru": "Жилой комплекс «Newport»",
+        "en": "Newport residential complex"
+      },
+      "finish": {
+        "uz": "G1 — qiyin yonuvchi AKP panellar bilan qoplangan",
+        "ru": "Облицовка трудногорючими панелями АКП класса G1",
+        "en": "Clad in G1 low-flammability ACP panels"
+      },
+      "image": "gallery-nyuport-g1-1",
+      "gallery": [
+        "gallery-nyuport-g1-2",
+        "gallery-nyuport-g1-3"
+      ]
+    },
+    {
+      "slug": "oqtepa-lavash",
+      "title": {
+        "uz": "“Oqtepa Lavash” filiallari",
+        "ru": "Филиалы «Oqtepa Lavash»",
+        "en": "Oqtepa Lavash branches"
+      },
+      "finish": {
+        "uz": "Qizil va yog‘och teksturali panellar, to‘q kulrang fasad",
+        "ru": "Красные панели, панели под дерево и тёмно-серый фасад",
+        "en": "Red and wood-grain panels with a dark grey façade"
+      },
+      "image": "gallery-oqtepa-lavash-1",
+      "gallery": [
+        "gallery-oqtepa-lavash-2",
+        "gallery-oqtepa-lavash-3"
+      ]
+    },
+    {
+      "slug": "kumushkon",
+      "title": {
+        "uz": "Kumushkon — tog‘ bag‘ridagi obyekt",
+        "ru": "Кумушкан — объект в горах",
+        "en": "Kumushkon — a mountain project"
+      },
+      "finish": {
+        "uz": "Yog‘och teksturasi va perforatsiyalangan panellar",
+        "ru": "Текстура дерева и перфорированные панели",
+        "en": "Wood-grain and perforated panels"
+      },
+      "image": "gallery-kumushkon-1",
+      "gallery": [
+        "gallery-kumushkon-2",
+        "gallery-kumushkon-3"
+      ]
+    },
+    {
+      "slug": "ornament",
+      "title": {
+        "uz": "Naqshi go‘zal, fasadi mukammal",
+        "ru": "Восточный орнамент — современный фасад",
+        "en": "Eastern ornament, modern façade"
+      },
+      "finish": {
+        "uz": "Och bej panellar va milliy naqshli qoplama",
+        "ru": "Светло-бежевые панели и национальный орнамент",
+        "en": "Light beige panels with national ornament"
+      },
+      "image": "gallery-ornament-1",
+      "gallery": [
+        "gallery-ornament-2",
+        "gallery-ornament-3"
+      ]
+    },
+    {
+      "slug": "pavilion",
+      "title": {
+        "uz": "Savdo paviloni",
+        "ru": "Торговый павильон",
+        "en": "Retail pavilion"
+      },
+      "finish": {
+        "uz": "Sariq va antratsit panellar",
+        "ru": "Жёлтые и антрацитовые панели",
+        "en": "Yellow and anthracite panels"
+      },
+      "image": "gallery-pavilion-1",
+      "gallery": [
+        "gallery-pavilion-2",
+        "gallery-pavilion-3"
+      ]
+    },
+    {
+      "slug": "bodomzor",
+      "title": {
+        "uz": "Bodomzordagi ofis binosi",
+        "ru": "Офисное здание на Бодомзоре",
+        "en": "Office building in Bodomzor"
+      },
+      "finish": {
+        "uz": "G1 — qiyin yonuvchi oq va antratsit panellar",
+        "ru": "Белые и антрацитовые трудногорючие панели G1",
+        "en": "White and anthracite G1 low-flammability panels"
+      },
+      "image": "gallery-bodomzor-1",
+      "gallery": [
+        "gallery-bodomzor-2",
+        "gallery-bodomzor-3"
+      ]
+    },
+    {
+      "slug": "turkiston",
+      "title": {
+        "uz": "Turkiston viloyatidagi ofis binosi",
+        "ru": "Офисное здание в Туркестанской области",
+        "en": "Office building in Turkistan region"
+      },
+      "finish": {
+        "uz": "Yog‘och teksturali va kulrang tosh teksturali panellar",
+        "ru": "Панели под дерево и серый камень",
+        "en": "Wood-grain and grey stone-effect panels"
+      },
+      "image": "gallery-turkiston-1",
+      "gallery": [
+        "gallery-turkiston-2",
+        "gallery-turkiston-3"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "project": "nyuport-g1",
+      "wide": false,
+      "image": "shot-a054"
+    },
+    {
+      "project": "pavilion",
+      "wide": false,
+      "image": "shot-a046"
+    },
+    {
+      "project": "bodomzor",
+      "wide": false,
+      "image": "shot-a010"
+    },
+    {
+      "project": "nyuport-g1",
+      "wide": false,
+      "image": "shot-a065"
+    },
+    {
+      "project": "kumushkon",
+      "wide": true,
+      "image": "shot-b053"
+    },
+    {
+      "project": "turkiston",
+      "wide": false,
+      "image": "shot-a019"
+    },
+    {
+      "project": "ornament",
+      "wide": false,
+      "image": "shot-a075"
+    },
+    {
+      "project": "pavilion",
+      "wide": false,
+      "image": "shot-a047"
+    },
+    {
+      "project": "turkiston",
+      "wide": false,
+      "image": "shot-a024"
+    },
+    {
+      "project": "kumushkon",
+      "wide": true,
+      "image": "shot-b058"
+    },
+    {
+      "project": "nyuport-g1",
+      "wide": false,
+      "image": "shot-a051"
+    },
+    {
+      "project": "pavilion",
+      "wide": false,
+      "image": "shot-a044"
+    },
+    {
+      "project": "turkiston",
+      "wide": false,
+      "image": "shot-a026"
+    },
+    {
+      "project": "ornament",
+      "wide": false,
+      "image": "shot-a070"
+    },
+    {
+      "project": "kumushkon",
+      "wide": true,
+      "image": "shot-b056"
+    },
+    {
+      "project": "pavilion",
+      "wide": false,
+      "image": "shot-a041"
+    },
+    {
+      "project": "nyuport-g1",
+      "wide": false,
+      "image": "shot-a061"
+    },
+    {
+      "project": "bodomzor",
+      "wide": false,
+      "image": "shot-a008"
+    },
+    {
+      "project": "ornament",
+      "wide": false,
+      "image": "shot-a074"
+    },
+    {
+      "project": "pavilion",
+      "wide": false,
+      "image": "shot-a043"
+    },
+    {
+      "project": "nyuport-g1",
+      "wide": false,
+      "image": "shot-a067"
+    }
+  ]
+}

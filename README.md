@@ -37,11 +37,11 @@ config/                 settings, urls, admin sayt + dashboard
 apps/common/            BaseModel (UUID, vaqt), tarjima serializer, admin helperlar
 apps/accounts/          User modeli, /api/auth/me/
 apps/core/              SiteSettings (yagona yozuv), FAQ, /api/home/, /api/site/
-apps/catalog/           Product (PE/B1/A2), Finish (tekstura turi) + FinishVariant (rang), TechnicalSection + TechnicalDocument
-apps/projects/          Project + galereya
+apps/catalog/           Product (PE/B1/A2), Finish (katalog bo'limi) + FinishVariant (rang), TechnicalSection + TechnicalDocument
+apps/projects/          Project + galereya + ProjectShot (foto devor)
 apps/news/              News (maqolalar) + galereya
 apps/leads/             Lead (arizalar), Telegram xabarnoma
-seed/                   content.json (alstar-web i18n'dan) va rasmlar
+seed/                   content.json (i18n), catalog.json + projects.json (sync_from_web.mjs), rasmlar
 templates/admin/        dashboard
 tests/                  pytest
 ```
@@ -55,9 +55,10 @@ Barcha kontent endpointlari ochiq (faqat o'qish). Yozish — adminka orqali.
 | GET | `/api/home/` | site, products, finishes, projects, news (4), technical, faq |
 | GET | `/api/site/` | telefon, email, manzil, `stats`, ijtimoiy tarmoqlar |
 | GET | `/api/products/`, `/api/products/{slug}/` | `pe`, `b1`, `a2`; detalda hujjatlar ham |
-| GET | `/api/finishes/`, `/api/finishes/{slug}/` | 8 ta tekstura turi, har birida `variants` (ranglar), `featured`, `variants_count` |
-| GET | `/api/finish-variants/` | barcha ranglar; `?finish=matte,glossy`, `?search=7016` (kod, RAL, 3 tildagi nom) |
-| GET | `/api/projects/`, `/api/projects/{slug}/` | `?is_featured=true`; detalda galereya |
+| GET | `/api/finishes/`, `/api/finishes/{slug}/` | 6 ta katalog bo'limi (`matte`, `glossy`, `metallic`, `special`, `wood`, `marble`), har birida `variants` (ranglar), `featured`, `variants_count` |
+| GET | `/api/finish-variants/` | barcha 48 rang; `?finish=matte,glossy`, `?search=7016` (kod, RAL, tur, 3 tildagi nom va bo'lim nomi). `kind` — RAL'siz ranglar turi (Mirror, Sparkling, Brush) |
+| GET | `/api/projects/`, `/api/projects/{slug}/` | `?is_featured=true`; `finish` — «Panellar: …» qatori; detalda galereya (02–03) |
+| GET | `/api/project-shots/` | «Obyektlardan lavhalar» foto devori; `is_wide`, `project`, `project_title`; `?project=<slug>` |
 | GET | `/api/news/`, `/api/news/{slug}/` | faqat chop etilganlar, asosiy maqola birinchi |
 | GET | `/api/technical/sections/` | Texnik markaz bo'limlari + hujjatlar |
 | GET | `/api/technical/documents/` | `?section=certificates&product=a2&language=ru` |
@@ -100,7 +101,7 @@ berilsa, har bir yangi ariza Telegram'ga yuboriladi.
   Yangi arizalar soni menyuda qizil belgi bilan chiqadi.
 - **Kontent** — har bir tilga alohida tab (O'zbekcha / Русский / English), rasm
   ko'rinishi, ro'yxatda tartib va "faol" maydonini to'g'ridan-to'g'ri o'zgartirish.
-- **Ranglar** — har bir tekstura turi ichida ranglar (kod, RAL, 3 tilda nom, rasm).
+- **Ranglar** — har bir katalog bo'limi ichida ranglar (kod, RAL yoki tur, 3 tilda nom, rasm).
   "Kartada ko'rsatish" belgilangan rang nomi saytdagi panel ostida chiqadi. Yuklangan
   PNG/JPG avtomatik WebP (eni 1400px gacha) ga o'giriladi.
 - **Sayt sozlamalari** — bitta yozuv (qo'shib/o'chirib bo'lmaydi). Bo'sh qoldirilgan
@@ -108,10 +109,24 @@ berilsa, har bir yangi ariza Telegram'ga yuboriladi.
 
 ## Seed
 
-`seed_alstar` alstar-web'dagi barcha matn (3 tilda) va rasmlarni bazaga yozadi. Ranglar
-`seed/finish_variants.json` dan (41 ta, rasmlari `seed/images/variant-*.webp`).
+`seed_alstar` alstar-web'dagi barcha matn (3 tilda) va rasmlarni bazaga yozadi:
+
+- Ranglar katalogi — `seed/catalog.json`: 6 bo'lim, 48 rang, bosma katalog tartibida
+  (`alstar-web/src/content/colourCatalog.ts`). Rang slug'i saytdagi bilan bir xil:
+  `<bo'lim>-<kod>` (`matte-als-028`), shuning uchun ALS-050 ikki marta bo'lsa ham to'qnashmaydi.
+- Loyihalar — `seed/projects.json`: 7 loyiha (asosiy rasm + 2 galereya rasmi) va 21 ta foto
+  devor rasmi (`alstar-web/src/content/projects.ts`).
+- 13-noyabrdagi namunaviy yozuvlar (`seed/legacy.json`: eski 41 rang, `mirror`/`sparkling`/
+  `exclusive` bo'limlari, 4 namunaviy loyiha) o'chirilmaydi, faqat nofaol qilinadi.
+
 Qayta ishga tushirish xavfsiz: mavjud yozuvlar (slug bo'yicha) o'zgartirilmaydi,
-adminkadagi tahrirlar saqlanadi.
+adminkadagi tahrirlar saqlanadi. Galereya va foto devor faqat bo'sh bo'lsa to'ldiriladi.
+
+Saytda ranglar yoki loyihalar o'zgarsa (alstar-web'da `npm run images` dan keyin):
+
+```bash
+node seed/sync_from_web.mjs      # catalog.json, projects.json va rasmlarni yangilaydi
+```
 
 ```bash
 uv run python manage.py seed_alstar             # yetishmaganini qo'shadi
@@ -130,7 +145,7 @@ const {uz} = await import('./src/i18n/uz.ts'); console.log(JSON.stringify({uz, r
 ## Testlar
 
 ```bash
-uv run pytest            # 67 ta test: API, arizalar, seed, adminka sahifalari
+uv run pytest            # 71 ta test: API, arizalar, seed, adminka sahifalari
 uv run ruff check . && uv run ruff format --check .
 ```
 

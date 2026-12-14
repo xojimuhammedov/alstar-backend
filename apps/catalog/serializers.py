@@ -57,7 +57,17 @@ class FinishVariantSerializer(TranslatedModelSerializer):
     class Meta:
         model = FinishVariant
         translated_fields = ("name",)
-        fields = ["id", "slug", "finish", "code", "ral", "image", "order", *translated("name")]
+        fields = [
+            "id",
+            "slug",
+            "finish",
+            "code",
+            "ral",
+            "kind",
+            "image",
+            "order",
+            *translated("name"),
+        ]
 
 
 class FinishSerializer(TranslatedModelSerializer):

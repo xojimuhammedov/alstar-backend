@@ -61,6 +61,7 @@ class FinishVariantInline(ImagePreviewMixin, TabularInline):
         "name_ru",
         "name_en",
         "ral",
+        "kind",
         "image",
         "is_featured",
         "order",
@@ -123,6 +124,7 @@ class FinishVariantAdmin(ImagePreviewMixin, ModelAdmin):
         "name_ru",
         "finish",
         "ral",
+        "kind",
         "is_featured",
         "order",
         "is_active",
@@ -131,7 +133,7 @@ class FinishVariantAdmin(ImagePreviewMixin, ModelAdmin):
     list_editable = ("order", "is_active")
     list_filter = (("finish", RelatedDropdownFilter), "is_featured", "is_active")
     list_filter_submit = True
-    search_fields = ("code", "ral", "name_uz", "name_ru", "name_en", "slug")
+    search_fields = ("code", "ral", "kind", "name_uz", "name_ru", "name_en", "slug")
     autocomplete_fields = ("finish",)
     prepopulated_fields = {"slug": ("code", "name_en")}
     readonly_fields = ("large_preview", "created_at", "updated_at")
@@ -147,6 +149,7 @@ class FinishVariantAdmin(ImagePreviewMixin, ModelAdmin):
                     "finish",
                     "code",
                     "ral",
+                    "kind",
                     "slug",
                     "image",
                     "large_preview",

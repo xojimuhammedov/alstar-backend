@@ -1,7 +1,10 @@
 """Fill the database with the content alstar-web currently hard-codes.
 
-Source: ``seed/content.json`` (the uz / ru / en dictionaries exported from
-``alstar-web/src/i18n``) and ``seed/images`` (the largest WebP of every image).
+Sources: ``seed/content.json`` (the uz / ru / en dictionaries exported from
+``alstar-web/src/i18n``), ``seed/catalog.json`` and ``seed/projects.json`` (the
+colour catalogue and projects, from ``seed/sync_from_web.mjs``) and ``seed/images``
+(the largest WebP of every image). Rows left from the 13 Nov sample seed
+(``seed/legacy.json``) are switched off, never deleted.
 
 Safe to run repeatedly: existing rows (matched by slug) are left untouched, so
 edits made in the admin survive. ``--update`` overwrites texts from the
@@ -20,12 +23,11 @@ from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
-from django.utils.text import slugify
 
 from apps.catalog.models import Finish, FinishVariant, Product, TechnicalSection
 from apps.core.models import Faq, SiteSettings
 from apps.news.models import News
-from apps.projects.models import Project
+from apps.projects.models import Project, ProjectImage, ProjectShot
 
 SEED_DIR = Path(settings.BASE_DIR) / "seed"
 LANGS = ("uz", "ru", "en")
@@ -65,8 +67,8 @@ class Command(BaseCommand):
         with transaction.atomic():
             self.seed_site_settings()
             self.seed_products()
+            self.retire_legacy()
             self.seed_finishes()
-            self.seed_finish_variants()
             self.seed_projects()
             self.seed_news()
             self.seed_technical()
@@ -83,6 +85,15 @@ class Command(BaseCommand):
     def per_lang(self, getter, field: str) -> dict[str, str]:
         """``{"name_uz": ..., "name_ru": ..., "name_en": ...}`` from each dictionary."""
         return {f"{field}_{lang}": getter(self.dicts[lang]) or "" for lang in LANGS}
+
+    @staticmethod
+    def names(values: dict[str, str], field: str) -> dict[str, str]:
+        """``{"uz": .., "ru": ..}`` from a fixture → ``{"name_uz": .., "name_ru": ..}``."""
+        return {f"{field}_{lang}": values.get(lang, "") for lang in LANGS}
+
+    def count(self, model) -> None:
+        label = str(model._meta.verbose_name_plural)
+        self.stats[label] = self.stats.get(label, 0) + 1
 
     def upsert(
         self,
@@ -105,8 +116,7 @@ class Command(BaseCommand):
         if needs_save:
             obj.save()
         if created:
-            label = model._meta.verbose_name_plural
-            self.stats[str(label)] = self.stats.get(str(label), 0) + 1
+            self.count(model)
         return obj
 
     def attach(self, obj, field: str, image_name: str) -> bool:
@@ -160,57 +170,74 @@ class Command(BaseCommand):
             self.upsert(Product, pid, defaults, image_name=f"product-{pid}")
 
     def seed_finishes(self) -> None:
-        for i, item in enumerate(self.dicts["en"]["colours"]["items"]):
-            fid = item["id"]
-            defaults = {
-                "order": i,
-                **self.per_lang(
-                    lambda d, fid=fid: next(
-                        c["name"] for c in d["colours"]["items"] if c["id"] == fid
-                    ),
-                    "name",
-                ),
-            }
-            self.upsert(Finish, fid, defaults, image_name=f"finish-{fid}")
+        """Katalog bo'limlari va ranglar: ``seed/catalog.json`` (alstar-web'dagi katalog)."""
+        data = json.loads((SEED_DIR / "catalog.json").read_text(encoding="utf-8"))
+        old_names = self.old_card_names()
+        for i, group in enumerate(data["finishes"]):
+            defaults = {"order": i, "is_active": True, **self.names(group["name"], "name")}
+            finish = self.upsert(Finish, group["slug"], defaults, image_name=group["image"])
+            # matte/glossy/metallic/wood/marble existed as home-page cards before the
+            # catalogue groups: rename and reorder them unless an admin changed the name.
+            if not self.update and old_names.get(finish.slug) == finish.name_uz:
+                for key, value in defaults.items():
+                    setattr(finish, key, value)
+                finish.save()
+            for j, item in enumerate(group["variants"]):
+                defaults = {
+                    "finish": finish,
+                    "code": item["code"],
+                    "ral": item["ral"],
+                    "kind": item["kind"],
+                    "is_featured": item["featured"],
+                    "order": j,
+                    "is_active": True,
+                    **self.names(item["name"], "name"),
+                }
+                self.upsert(FinishVariant, item["slug"], defaults, image_name=item["image"])
 
-    def seed_finish_variants(self) -> None:
-        """Ranglar: ``seed/finish_variants.json`` + ``seed/images/variant-*.webp``."""
-        data = json.loads((SEED_DIR / "finish_variants.json").read_text(encoding="utf-8"))
-        finishes = {f.slug: f for f in Finish.objects.all()}
-        order: dict[str, int] = {}
-        for item in data["variants"]:
-            finish = finishes.get(item["finish"])
-            if finish is None:
-                self.stderr.write(f"Tekstura turi topilmadi: {item['finish']}")
-                continue
-            order[finish.slug] = order.get(finish.slug, -1) + 1
-            slug = slugify(f"{item['code']}-{item['en']}")
-            defaults = {
-                "finish": finish,
-                "code": item["code"],
-                "ral": item.get("ral", ""),
-                "is_featured": bool(item.get("featured")),
-                "order": order[finish.slug],
-                **{f"name_{lang}": item[lang] for lang in LANGS},
-            }
-            self.upsert(FinishVariant, slug, defaults, image_name=f"variant-{slug}")
+    def old_card_names(self) -> dict[str, str]:
+        """Home-page finish card names (uz) the 13 Nov seed gave the ``Finish`` rows."""
+        return {c["id"]: c["name"] for c in self.dicts["uz"]["colours"]["items"]}
 
     def seed_projects(self) -> None:
-        for i, item in enumerate(self.dicts["en"]["projects"]["items"]):
-            pid = item["id"]
-
-            def find(d, pid=pid):
-                return next(p for p in d["projects"]["items"] if p["id"] == pid)
-
+        """Loyihalar, galereya va foto devor: ``seed/projects.json`` (alstar-web'dagi loyihalar)."""
+        data = json.loads((SEED_DIR / "projects.json").read_text(encoding="utf-8"))
+        by_slug = {}
+        for i, item in enumerate(data["projects"]):
             defaults = {
                 "order": i,
                 "is_featured": i == 0,
-                # The site labels these "Conceptual visual" — no real photos yet.
-                "is_concept": True,
-                **self.per_lang(lambda d, f=find: f(d)["title"], "title"),
-                **self.per_lang(lambda d, f=find: f(d)["alt"], "image_alt"),
+                "is_concept": False,
+                "is_active": True,
+                **self.names(item["title"], "title"),
+                **self.names(item["finish"], "finish"),
             }
-            self.upsert(Project, pid, defaults, image_name=f"project-{pid}")
+            project = self.upsert(Project, item["slug"], defaults, image_name=item["image"])
+            by_slug[project.slug] = project
+            # Gallery rows have no natural key: only fill an empty gallery.
+            if not project.images.exists():
+                for n, name in enumerate(item["gallery"], start=1):
+                    image = ProjectImage(project=project, order=n)
+                    if self.attach(image, "image", name):
+                        image.save()
+                        self.count(ProjectImage)
+
+        if ProjectShot.objects.exists():
+            return
+        for i, shot in enumerate(data["shots"]):
+            row = ProjectShot(project=by_slug[shot["project"]], is_wide=shot["wide"], order=i)
+            if self.attach(row, "image", shot["image"]):
+                row.save()
+                self.count(ProjectShot)
+
+    def retire_legacy(self) -> None:
+        """13-noyabr seed'idagi namunaviy yozuvlarni nofaol qilish (o'chirmasdan)."""
+        legacy = json.loads((SEED_DIR / "legacy.json").read_text(encoding="utf-8"))
+        targets = ((Finish, "finishes"), (FinishVariant, "variants"), (Project, "projects"))
+        for model, key in targets:
+            n = model.objects.filter(slug__in=legacy[key], is_active=True).update(is_active=False)
+            if n:
+                self.stdout.write(f"Nofaol qilindi — {model._meta.verbose_name_plural}: {n}")
 
     def seed_news(self) -> None:
         now = timezone.now()

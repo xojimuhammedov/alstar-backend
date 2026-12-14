@@ -54,7 +54,11 @@ class Product(OrderedModel):
 
 
 class Finish(OrderedModel):
-    """Tekstura turi (Mat, Yaltiroq, Ko'zgu, …) — saytdagi panel kartasi."""
+    """Katalog bo'limi (Mat, Yaltiroq, Metallik, Ko'zgu · Sparkling · Brush, …).
+
+    Saytdagi /ranglar/ sahifasida filtr tugmasi va bo'lim sarlavhasi; tartibi bosma
+    katalog sahifalari bo'yicha.
+    """
 
     slug = models.SlugField("Slug", max_length=80, unique=True)
     name_uz = models.CharField("Nomi (uz)", max_length=120)
@@ -70,8 +74,8 @@ class Finish(OrderedModel):
     objects = ActiveQuerySet.as_manager()
 
     class Meta(OrderedModel.Meta):
-        verbose_name = "Tekstura turi"
-        verbose_name_plural = "Tekstura turlari"
+        verbose_name = "Katalog bo'limi"
+        verbose_name_plural = "Katalog bo'limlari"
 
     def __str__(self) -> str:
         return self.name_uz
@@ -101,6 +105,12 @@ class FinishVariant(OrderedModel):
     name_ru = models.CharField("Nomi (ru)", max_length=120, blank=True)
     name_en = models.CharField("Nomi (en)", max_length=120, blank=True)
     ral = models.CharField("RAL", max_length=20, blank=True, help_text="Masalan RAL 7016.")
+    kind = models.CharField(
+        "Turi",
+        max_length=40,
+        blank=True,
+        help_text="RAL bo'lmagan ranglar uchun pastki tur: Mirror, Sparkling, Brush.",
+    )
     image = models.ImageField(
         "Rasm",
         upload_to=UploadTo("finishes/variants"),

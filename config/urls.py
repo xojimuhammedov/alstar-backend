@@ -19,13 +19,14 @@ from apps.catalog.views import (
 from apps.core.views import FaqViewSet, HealthView, HomeView, SiteSettingsView
 from apps.leads.views import LeadCreateView
 from apps.news.views import NewsViewSet
-from apps.projects.views import ProjectViewSet
+from apps.projects.views import ProjectShotViewSet, ProjectViewSet
 
 router = DefaultRouter(trailing_slash=True)
 router.register("products", ProductViewSet, basename="product")
 router.register("finishes", FinishViewSet, basename="finish")
 router.register("finish-variants", FinishVariantViewSet, basename="finish-variant")
 router.register("projects", ProjectViewSet, basename="project")
+router.register("project-shots", ProjectShotViewSet, basename="project-shot")
 router.register("news", NewsViewSet, basename="news")
 router.register("technical/sections", TechnicalSectionViewSet, basename="technical-section")
 router.register("technical/documents", TechnicalDocumentViewSet, basename="technical-document")
