@@ -110,8 +110,14 @@ systemctl enable -q alstar-backend
 systemctl restart alstar-backend
 
 log "nginx"
-sed -e "s|@DOMAIN@|$DOMAIN|g" -e "s|@PUBLIC_IP@|$PUBLIC_IP|g" -e "s|@DATA_DIR@|$DATA_DIR|g" \
-  "$APP_DIR/deploy/nginx.conf" >/etc/nginx/sites-available/alstar-backend
+# Written only on the first install: certbot adds HTTPS to this file later,
+# and re-running the script must not take it away.
+if [[ ! -f /etc/nginx/sites-available/alstar-backend ]]; then
+  sed -e "s|@DOMAIN@|$DOMAIN|g" -e "s|@PUBLIC_IP@|$PUBLIC_IP|g" -e "s|@DATA_DIR@|$DATA_DIR|g" \
+    "$APP_DIR/deploy/nginx.conf" >/etc/nginx/sites-available/alstar-backend
+else
+  echo "Keeping the existing /etc/nginx/sites-available/alstar-backend"
+fi
 ln -sf /etc/nginx/sites-available/alstar-backend /etc/nginx/sites-enabled/alstar-backend
 # Other sites on the server are left alone; ours answers only to $DOMAIN and the IP.
 nginx -t -q
@@ -119,8 +125,8 @@ systemctl reload nginx
 
 log "Health check"
 for _ in $(seq 1 20); do
-  if curl -fsS -H "Host: $DOMAIN" http://127.0.0.1/api/health/ >/dev/null; then
-    echo "OK: http://$PUBLIC_IP/api/health/"
+  if curl -fsS -H "Host: $DOMAIN" http://127.0.0.1:8000/api/health/ >/dev/null; then
+    echo "OK: gunicorn answers; site: https://$DOMAIN/api/health/"
     exit 0
   fi
   sleep 1

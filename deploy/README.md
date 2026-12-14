@@ -29,24 +29,16 @@ sudo bash /opt/alstar-backend/deploy/setup.sh
 
 `seed_alstar` faqat yetishmaganini qo'shadi; adminkadagi tahrirlar saqlanadi.
 
-## Domen va HTTPS
+## Domen va HTTPS (bajarilgan, 2026-12-14)
 
-1. DNS: `api.alstar.uz` uchun `A` yozuv → server IP manzili.
-2. Sertifikat:
-
-   ```bash
-   sudo apt-get install -y certbot python3-certbot-nginx
-   sudo certbot --nginx -d api.alstar.uz --redirect -m info@alstar.uz --agree-tos -n
-   ```
-
-3. `/opt/alstar-backend/.env` da cookie'larni xavfsiz qiling va qayta ishga tushiring:
-
-   ```bash
-   sudo sed -i 's/^SESSION_COOKIE_SECURE=.*/SESSION_COOKIE_SECURE=true/; s/^CSRF_COOKIE_SECURE=.*/CSRF_COOKIE_SECURE=true/' /opt/alstar-backend/.env
-   sudo systemctl restart alstar-backend
-   ```
-
-4. alstar-web build'ida `VITE_API_URL=https://api.alstar.uz`.
+- DNS: Plesk (watermelon.sarkor.uz) → `alstar.uz` zonasi → `api` `A` 161.35.65.148.
+  Pochta yozuvlari (MX, mail, SPF, DKIM, DMARC) alohida, ularga tegilmagan.
+- Sertifikat: `sudo certbot --nginx -d api.alstar.uz --redirect`. `certbot.timer` uni o'zi
+  yangilaydi. HTTP va IP manzilga kelgan so'rovlar `https://api.alstar.uz` ga yo'naltiriladi.
+- `.env`: `SESSION_COOKIE_SECURE=true`, `CSRF_COOKIE_SECURE=true`,
+  `DJANGO_CSRF_TRUSTED_ORIGINS=https://api.alstar.uz`.
+- `setup.sh` mavjud nginx faylini qayta yozmaydi, shuning uchun HTTPS sozlamasi saqlanadi.
+- alstar-web build'ida `VITE_API_URL=https://api.alstar.uz`.
 
 ## Foydali buyruqlar
 
