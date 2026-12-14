@@ -9,6 +9,13 @@
 # Secrets are generated once into $APP_DIR/.env (mode 600) and never printed.
 set -euo pipefail
 
+# Run from a private copy: the "Code" step below rewrites this very file in the
+# checkout, and bash reads a script while it runs.
+if [[ -z "${ALSTAR_SETUP_COPY:-}" ]]; then
+  copy="$(mktemp)"; cp "$0" "$copy"
+  ALSTAR_SETUP_COPY=1 exec bash "$copy" "$@"
+fi
+
 REPO_URL="${REPO_URL:-https://github.com/xojimuhammedov/alstar-backend.git}"
 BRANCH="${BRANCH:-main}"
 APP_USER="${APP_USER:-alstar}"
@@ -46,6 +53,11 @@ else
   as_app "git clone -q --branch '$BRANCH' '$REPO_URL' '$APP_DIR'"
 fi
 as_app "cd '$APP_DIR' && git log --oneline -1"
+# Continue with the script version that was just pulled.
+if [[ -z "${ALSTAR_SETUP_FRESH:-}" ]]; then
+  fresh="$(mktemp)"; cp "$APP_DIR/deploy/setup.sh" "$fresh"
+  ALSTAR_SETUP_FRESH=1 exec bash "$fresh" "$@"
+fi
 
 log "PostgreSQL database"
 if [[ ! -f "$APP_DIR/.env" ]]; then
