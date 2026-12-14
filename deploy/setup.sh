@@ -113,7 +113,7 @@ log "nginx"
 sed -e "s|@DOMAIN@|$DOMAIN|g" -e "s|@PUBLIC_IP@|$PUBLIC_IP|g" -e "s|@DATA_DIR@|$DATA_DIR|g" \
   "$APP_DIR/deploy/nginx.conf" >/etc/nginx/sites-available/alstar-backend
 ln -sf /etc/nginx/sites-available/alstar-backend /etc/nginx/sites-enabled/alstar-backend
-rm -f /etc/nginx/sites-enabled/default
+# Other sites on the server are left alone; ours answers only to $DOMAIN and the IP.
 nginx -t -q
 systemctl reload nginx
 
