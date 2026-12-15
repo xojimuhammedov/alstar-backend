@@ -52,6 +52,10 @@ class Product(OrderedModel):
     def __str__(self) -> str:
         return self.name_uz
 
+    def save(self, *args, **kwargs):
+        optimize_image(self.image)
+        super().save(*args, **kwargs)
+
 
 class Finish(OrderedModel):
     """Katalog bo'limi (Mat, Yaltiroq, Metallik, Ko'zgu · Sparkling · Brush, …).

@@ -16,7 +16,7 @@ from apps.catalog.views import (
     TechnicalDocumentViewSet,
     TechnicalSectionViewSet,
 )
-from apps.core.views import FaqViewSet, HealthView, HomeView, SiteSettingsView
+from apps.core.views import ContentView, FaqViewSet, HealthView, HomeView, SiteSettingsView
 from apps.leads.views import LeadCreateView
 from apps.news.views import NewsViewSet
 from apps.projects.views import ProjectShotViewSet, ProjectViewSet
@@ -38,6 +38,7 @@ RefreshView = extend_schema_view(post=auth_tag)(TokenRefreshView)
 
 api_patterns = [
     path("health/", HealthView.as_view(), name="health"),
+    path("content/", ContentView.as_view(), name="content"),
     path("home/", HomeView.as_view(), name="home"),
     path("site/", SiteSettingsView.as_view(), name="site-settings"),
     path("leads/", LeadCreateView.as_view(), name="lead-create"),

@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from django.conf import settings
 from django.db.models import Prefetch
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_control
+from django.views.decorators.gzip import gzip_page
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import viewsets
@@ -14,11 +18,16 @@ from apps.catalog.serializers import (
     TechnicalSectionSerializer,
 )
 from apps.catalog.views import finishes_with_variants
+from apps.common.images import image_info
 from apps.common.views import LANG_PARAMETER
 from apps.news.models import News
-from apps.news.serializers import NewsListSerializer
-from apps.projects.models import Project
-from apps.projects.serializers import ProjectListSerializer
+from apps.news.serializers import NewsDetailSerializer, NewsListSerializer
+from apps.projects.models import Project, ProjectShot
+from apps.projects.serializers import (
+    ProjectDetailSerializer,
+    ProjectListSerializer,
+    ProjectShotSerializer,
+)
 
 from .models import Faq, SiteSettings
 from .serializers import FaqSerializer, SiteSettingsSerializer
@@ -80,9 +89,52 @@ class HomeView(APIView):
         )
 
 
+def with_image_info(data):
+    """Adds ``image_info`` next to every ``image`` / ``icon`` URL in serialized content."""
+    if isinstance(data, list):
+        return [with_image_info(item) for item in data]
+    if not isinstance(data, dict):
+        return data
+    out = {key: with_image_info(value) for key, value in data.items()}
+    url = data.get("image") or data.get("icon")
+    if url:
+        out["image_info"] = image_info(url.split(settings.MEDIA_URL, 1)[-1])
+    return out
+
+
+@extend_schema(tags=["Sayt"], responses=OpenApiTypes.OBJECT)
+@method_decorator([cache_control(public=True, max_age=60), gzip_page], name="dispatch")
+class ContentView(APIView):
+    """alstar-web uchun butun sayt kontenti bitta so'rovda, uch tilda (`title_uz`, …).
+
+    Sayt shu ma'lumotni build paytida ham, sahifa ochilganda ham o'qiydi. Rasmlar yonida
+    `image_info` (`hash`, `width`, `height`) keladi.
+    """
+
+    authentication_classes = ()
+
+    def get(self, request):
+        ctx = {"request": request}
+
+        def many(serializer, queryset):
+            return serializer(queryset, many=True, context=ctx).data
+
+        projects = Project.objects.active().prefetch_related("images", "products")
+        shots = ProjectShot.objects.active().filter(project__is_active=True)
+        content = {
+            "site": SiteSettingsSerializer(SiteSettings.load(), context=ctx).data,
+            "products": many(ProductListSerializer, Product.objects.active()),
+            "finishes": many(FinishSerializer, finishes_with_variants()),
+            "projects": many(ProjectDetailSerializer, projects),
+            "shots": many(ProjectShotSerializer, shots.select_related("project")),
+            "news": many(NewsDetailSerializer, News.objects.published().prefetch_related("images")),
+            "technical": many(TechnicalSectionSerializer, TechnicalSection.objects.active()),
+            "faq": many(FaqSerializer, Faq.objects.active()),
+        }
+        return Response(with_image_info(content))
+
+
 @extend_schema(tags=["Tizim"], responses=OpenApiTypes.OBJECT)
 class HealthView(APIView):
     def get(self, request):
-        from django.conf import settings
-
         return Response({"status": "ok", "env": settings.APP_ENV})

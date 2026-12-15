@@ -114,23 +114,31 @@ const projects = {
 };
 
 // ----------------------------------------------------------------- articles
-// The site's article format (blank-line paragraphs, "## ", "- ", **bold**) → the
-// HTML the admin's editor works with.
+// The site's article format (blank-line paragraphs, "## ", "- ", **bold**) → the HTML
+// the admin's editor (Trix) itself writes. Paragraphs are "<br><br>" inside one <div>:
+// Trix glues neighbouring <p> blocks together when an article is opened and saved.
 const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = (t) => escapeHtml(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-const toHtml = (body) =>
-  body
-    .trim()
-    .split(/\n{2,}/)
-    .map((block) => {
-      if (block.startsWith('## ')) return `<h2>${inline(block.slice(3))}</h2>`;
-      const lines = block.split('\n');
-      if (lines.every((l) => l.startsWith('- '))) {
-        return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
-      }
-      return `<p>${inline(block)}</p>`;
-    })
-    .join('');
+const toHtml = (body) => {
+  const out = [];
+  let paragraphs = [];
+  const flush = () => {
+    if (paragraphs.length) out.push(`<div>${paragraphs.join('<br><br>')}</div>`);
+    paragraphs = [];
+  };
+  for (const block of body.trim().split(/\n{2,}/)) {
+    const lines = block.split('\n');
+    if (block.startsWith('## ')) {
+      flush();
+      out.push(`<h2>${inline(block.slice(3))}</h2>`);
+    } else if (lines.every((l) => l.startsWith('- '))) {
+      flush();
+      out.push(`<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`);
+    } else paragraphs.push(inline(block));
+  }
+  flush();
+  return out.join('');
+};
 // Articles are Uzbek only; the four on the home page also have ru / en titles
 // (same mapping as `slugFor` in alstar-web/src/sections/News.tsx).
 const homeId = {

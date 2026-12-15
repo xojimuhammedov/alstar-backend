@@ -1,8 +1,11 @@
 import hashlib
+from io import BytesIO
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.urls import reverse
+from PIL import Image
 
 from apps.catalog.models import Finish, FinishVariant, Product, TechnicalSection
 from apps.core.models import Faq, SiteSettings
@@ -117,6 +120,21 @@ def test_seed_refreshes_untouched_old_content(db):
     assert old.is_active is True
 
 
+def test_seed_converts_untouched_p_block_articles(seeded):
+    from apps.core.management.commands.seed_alstar import Command
+
+    first, second = News.objects.order_by("-published_at")[:2]
+    good = first.body_uz
+    assert "<p>" not in good and "<br><br>" in good
+    News.objects.filter(pk=first.pk).update(body_uz=Command.as_p_blocks(good))
+    News.objects.filter(pk=second.pk).update(body_uz="<p>Tahrirlangan</p>")
+    call_command("seed_alstar", "--no-admin", verbosity=0)
+    first.refresh_from_db()
+    second.refresh_from_db()
+    assert first.body_uz == good
+    assert second.body_uz == "<p>Tahrirlangan</p>"
+
+
 def test_seed_keeps_edited_contacts_and_specs(db):
     SiteSettings.objects.create(telegram="https://t.me/boshqa")
     Product.objects.create(slug="b1", name_uz="ALSTAR B1", spec_uz="O‘z yorlig‘im")
@@ -151,6 +169,17 @@ def test_seed_replaces_old_seed_image_but_not_an_upload(seeded, monkeypatch):
     other.refresh_from_db()
     assert colour.image.name != before[colour.slug]
     assert other.image.name == before[other.slug]
+
+
+@pytest.mark.parametrize("model", [Product, News])
+def test_uploaded_photos_become_webp(db, model):
+    buf = BytesIO()
+    Image.new("RGB", (2800, 1400), "red").save(buf, "PNG")
+    title = "name_uz" if model is Product else "title_uz"
+    obj = model.objects.create(
+        slug="yangi", image=SimpleUploadedFile("a.png", buf.getvalue()), **{title: "Yangi"}
+    )
+    assert obj.image.name.endswith(".webp") and obj.image.width == 1400
 
 
 def test_seed_retires_legacy_samples(seeded):

@@ -52,6 +52,7 @@ Barcha kontent endpointlari ochiq (faqat o'qish). Yozish — adminka orqali.
 
 | Metod | Endpoint | Izoh |
 |---|---|---|
+| GET | `/api/content/` | alstar-web o'qiydigan butun kontent, uch tilda, rasm hash va o'lchamlari bilan |
 | GET | `/api/home/` | site, products, finishes, projects, news (4), technical, faq |
 | GET | `/api/site/` | telefon, email, manzil, `stats`, ijtimoiy tarmoqlar |
 | GET | `/api/products/`, `/api/products/{slug}/` | `pe`, `b1`, `a2`; detalda hujjatlar ham |
@@ -149,7 +150,7 @@ const {uz} = await import('./src/i18n/uz.ts'); console.log(JSON.stringify({uz, r
 ## Testlar
 
 ```bash
-uv run pytest            # 75 ta test: API, arizalar, seed, adminka sahifalari
+uv run pytest            # 79 ta test: API, arizalar, seed, adminka sahifalari
 uv run ruff check . && uv run ruff format --check .
 ```
 

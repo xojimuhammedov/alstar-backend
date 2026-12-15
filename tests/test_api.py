@@ -1,4 +1,7 @@
+import hashlib
+
 import pytest
+from django.conf import settings
 
 from apps.catalog.models import Product, TechnicalDocument, TechnicalSection
 from apps.news.models import News
@@ -173,7 +176,7 @@ def test_news_list_featured_first_and_detail(api, seeded):
     detail = api.get("/api/news/pe-b1-a2-farqi/?lang=uz").json()
     assert detail["title"] == "PE, B1 va A2: farqi nimada?"
     # HTML for the admin's editor, no leftovers of the site's markup.
-    assert detail["body"].startswith("<p>") and "<h2>" in detail["body"]
+    assert detail["body"].startswith("<div>") and "<h2>" in detail["body"]
     assert "**" not in detail["body"] and "## " not in detail["body"]
 
 
@@ -242,6 +245,28 @@ def test_home_aggregates_everything(api, seeded):
     assert len(data["news"]) == 4
     assert data["news"][0]["slug"] == "alyuminiy-kompozit-panel-nima"
     assert data["products"][0]["name"] == "ALSTAR PE"
+
+
+def test_content_for_the_site(api, seeded, django_assert_max_num_queries):
+    with django_assert_max_num_queries(20):
+        res = api.get("/api/content/", HTTP_ACCEPT_ENCODING="gzip", HTTP_ORIGIN="https://alstar.uz")
+    assert res["Content-Encoding"] == "gzip"
+    assert res["Cache-Control"] == "public, max-age=60"
+    data = api.get("/api/content/").json()
+    assert {k: len(v) for k, v in data.items() if k != "site"} == {
+        "products": 3,
+        "finishes": 6,
+        "projects": 7,
+        "shots": 21,
+        "news": 8,
+        "technical": 5,
+        "faq": 6,
+    }
+    # Every language at once, full bodies, and the image facts the site compares.
+    assert data["news"][0]["title_ru"] and data["news"][0]["body_uz"].startswith("<div>")
+    assert data["projects"][0]["images"][0]["image_info"]["width"] == 800
+    seed = (settings.BASE_DIR / "seed/images/product-pe.webp").read_bytes()
+    assert data["products"][0]["image_info"]["hash"] == hashlib.md5(seed).hexdigest()
 
 
 def test_schema_and_docs(api):

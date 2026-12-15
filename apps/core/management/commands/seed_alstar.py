@@ -282,7 +282,16 @@ class Command(BaseCommand):
                 **self.names(item["body"], "body"),
                 **self.names(item["image_alt"], "image_alt"),
             }
-            self.upsert(News, item["slug"], defaults, image_name=item["image"])
+            news = self.upsert(News, item["slug"], defaults, image_name=item["image"])
+            # The 15 Dec seed wrote <p> blocks, which the admin's editor glues together on
+            # save. Same text, not edited yet: switch to the form the editor keeps.
+            if news.body_uz == self.as_p_blocks(defaults["body_uz"]):
+                news.body_uz = defaults["body_uz"]
+                news.save()
+
+    @staticmethod
+    def as_p_blocks(body: str) -> str:
+        return body.replace("<div>", "<p>").replace("</div>", "</p>").replace("<br><br>", "</p><p>")
 
     def seed_technical(self) -> None:
         for i, item in enumerate(self.dicts["en"]["technical"]["items"]):

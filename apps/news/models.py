@@ -3,6 +3,7 @@ from __future__ import annotations
 from django.db import models
 from django.utils import timezone
 
+from apps.common.images import optimize_image
 from apps.common.models import ActiveQuerySet, BaseModel, UploadTo
 
 
@@ -45,6 +46,10 @@ class News(BaseModel):
     def __str__(self) -> str:
         return self.title_uz
 
+    def save(self, *args, **kwargs):
+        optimize_image(self.image)
+        super().save(*args, **kwargs)
+
 
 class NewsImage(BaseModel):
     news = models.ForeignKey(News, on_delete=models.CASCADE, related_name="images")
@@ -58,3 +63,7 @@ class NewsImage(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.news} — {self.order}"
+
+    def save(self, *args, **kwargs):
+        optimize_image(self.image)
+        super().save(*args, **kwargs)
