@@ -74,7 +74,7 @@
           "type": "Maxsus tarkibli o‘zak",
           "name": "ALSTAR B1",
           "desc": "Maxsus tarkibli o‘zakka ega kompozit panel.",
-          "spec": "Yong‘inga chidamli o‘zak · B1",
+          "spec": "Yong‘inga chidamli · EN 13501-1 B-s1, d0",
           "imageAlt": "ALSTAR B1 maxsus tarkibli o‘zakli alyuminiy kompozit panel"
         },
         {
@@ -82,7 +82,7 @@
           "type": "Mineral o‘zak",
           "name": "ALSTAR A2",
           "desc": "Yuqori yong‘in xavfsizligi talablari uchun kompozit panel.",
-          "spec": "Yonmaydigan o‘zak · A2",
+          "spec": "Yonmaydigan · EN 13501-1 A2-s1, d0",
           "imageAlt": "ALSTAR A2 mineral o‘zakli alyuminiy kompozit panel"
         }
       ]
@@ -341,7 +341,7 @@
           "type": "Огнестойкий сердечник",
           "name": "B1 / FR-B1",
           "desc": "Специальный состав сердечника для повышенной огнестойкости.",
-          "spec": "Огнестойкий сердечник · B1",
+          "spec": "Огнестойкая · EN 13501-1 B-s1, d0",
           "imageAlt": "Огнестойкая алюминиевая композитная панель B1 / FR-B1"
         },
         {
@@ -349,7 +349,7 @@
           "type": "Минеральный сердечник",
           "name": "A2 / FR-A2",
           "desc": "Негорючий сердечник для высотных зданий и сложных фасадов.",
-          "spec": "Негорючий сердечник · A2",
+          "spec": "Негорючая · EN 13501-1 A2-s1, d0",
           "imageAlt": "Негорючая алюминиевая композитная панель A2 / FR-A2 с минеральным сердечником"
         }
       ]
@@ -608,7 +608,7 @@
           "type": "Fire-retardant core",
           "name": "B1 / FR-B1",
           "desc": "Engineered core formulation for enhanced fire resistance.",
-          "spec": "Fire-retardant core · B1",
+          "spec": "Fire-retardant · EN 13501-1 B-s1, d0",
           "imageAlt": "B1 / FR-B1 fire-retardant aluminium composite panel"
         },
         {
@@ -616,7 +616,7 @@
           "type": "Mineral core",
           "name": "A2 / FR-A2",
           "desc": "Non-combustible core for high-rise and demanding façades.",
-          "spec": "Non-combustible core · A2",
+          "spec": "Non-combustible · EN 13501-1 A2-s1, d0",
           "imageAlt": "A2 / FR-A2 non-combustible mineral-core aluminium composite panel"
         }
       ]

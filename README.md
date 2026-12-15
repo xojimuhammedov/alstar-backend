@@ -116,6 +116,10 @@ berilsa, har bir yangi ariza Telegram'ga yuboriladi.
   `<bo'lim>-<kod>` (`matte-als-028`), shuning uchun ALS-050 ikki marta bo'lsa ham to'qnashmaydi.
 - Loyihalar — `seed/projects.json`: 7 loyiha (asosiy rasm + 2 galereya rasmi) va 21 ta foto
   devor rasmi (`alstar-web/src/content/projects.ts`).
+- Maqolalar — `seed/articles.json`: saytdagi 8 maqola (matn HTML'ga o'girilgan). Kontaktlar —
+  `seed/contacts.json` (`alstar-web/src/config/site.ts`).
+- Oldingi seed yozgan va hali hech kim o'zgartirmagan qiymatlar (`seed/legacy.json`: yorliqlar,
+  rasmlar, eski 4 maqola) yangilanadi. Adminkada o'zgartirilganlarga tegilmaydi.
 - 13-noyabrdagi namunaviy yozuvlar (`seed/legacy.json`: eski 41 rang, `mirror`/`sparkling`/
   `exclusive` bo'limlari, 4 namunaviy loyiha) o'chirilmaydi, faqat nofaol qilinadi.
 
@@ -125,7 +129,7 @@ adminkadagi tahrirlar saqlanadi. Galereya va foto devor faqat bo'sh bo'lsa to'ld
 Saytda ranglar yoki loyihalar o'zgarsa (alstar-web'da `npm run images` dan keyin):
 
 ```bash
-node seed/sync_from_web.mjs      # catalog.json, projects.json va rasmlarni yangilaydi
+node seed/sync_from_web.mjs      # seed/*.json va rasmlarni yangilaydi
 ```
 
 ```bash
@@ -145,7 +149,7 @@ const {uz} = await import('./src/i18n/uz.ts'); console.log(JSON.stringify({uz, r
 ## Testlar
 
 ```bash
-uv run pytest            # 71 ta test: API, arizalar, seed, adminka sahifalari
+uv run pytest            # 75 ta test: API, arizalar, seed, adminka sahifalari
 uv run ruff check . && uv run ruff format --check .
 ```
 

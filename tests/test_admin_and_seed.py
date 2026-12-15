@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 from django.core.management import call_command
 from django.urls import reverse
@@ -52,7 +54,7 @@ def test_seed_is_idempotent(seeded):
         "Project": 7,
         "ProjectImage": 14,
         "ProjectShot": 21,
-        "News": 4,
+        "News": 8,
         "TechnicalSection": 5,
         "Faq": 6,
         "SiteSettings": 1,
@@ -95,6 +97,62 @@ def test_seed_turns_old_finish_cards_into_catalogue_groups(db, client):
     assert client.get("/api/finishes/wood/?lang=ru").json()["name"] == "Текстура дерева"
 
 
+OLD_SPEC = "Yong‘inga chidamli o‘zak · B1"
+
+
+def test_seed_refreshes_untouched_old_content(db):
+    """A database from the 14 Dec deploy: the plain seed brings old values up to date."""
+    SiteSettings.objects.create()
+    Product.objects.create(slug="b1", name_uz="ALSTAR B1", spec_uz=OLD_SPEC)
+    old = News.objects.create(slug="pe-vs-b1-vs-a2", title_uz="Eski", is_featured=True)
+    call_command("seed_alstar", "--no-admin", verbosity=0)
+    assert "EN 13501-1 B-s1" in Product.objects.get(slug="b1").spec_uz
+    assert SiteSettings.objects.get().instagram == "https://www.instagram.com/alstar.uz"
+    old.refresh_from_db()
+    assert old.is_active is False
+    # Re-activated by an admin: later deploys leave it alone.
+    News.objects.filter(pk=old.pk).update(is_active=True)
+    call_command("seed_alstar", "--no-admin", verbosity=0)
+    old.refresh_from_db()
+    assert old.is_active is True
+
+
+def test_seed_keeps_edited_contacts_and_specs(db):
+    SiteSettings.objects.create(telegram="https://t.me/boshqa")
+    Product.objects.create(slug="b1", name_uz="ALSTAR B1", spec_uz="O‘z yorlig‘im")
+    call_command("seed_alstar", "--no-admin", verbosity=0)
+    row = SiteSettings.objects.get()
+    assert (row.telegram, row.address_uz) == ("https://t.me/boshqa", "")
+    assert Product.objects.get(slug="b1").spec_uz == "O‘z yorlig‘im"
+
+
+def test_seed_replaces_old_seed_image_but_not_an_upload(seeded, monkeypatch):
+    from apps.core.management.commands import seed_alstar
+
+    colour = FinishVariant.objects.get(slug="metallic-als-003")
+    other = FinishVariant.objects.get(slug="metallic-als-008")
+    before = {v.slug: v.image.name for v in (colour, other)}
+    with colour.image.open("rb") as fh:
+        md5 = hashlib.md5(fh.read()).hexdigest()
+    load = seed_alstar.Command.load
+
+    def patched(name):
+        data = load(name)
+        if name == "legacy.json":
+            data["images"] = {
+                "colour-metallic-als-003": md5,  # still the seed's file
+                "colour-metallic-als-008": "0" * 32,  # something else was uploaded
+            }
+        return data
+
+    monkeypatch.setattr(seed_alstar.Command, "load", staticmethod(patched))
+    call_command("seed_alstar", "--no-admin", verbosity=0)
+    colour.refresh_from_db()
+    other.refresh_from_db()
+    assert colour.image.name != before[colour.slug]
+    assert other.image.name == before[other.slug]
+
+
 def test_seed_retires_legacy_samples(seeded):
     """Rows of the 13 Nov sample seed are switched off, never deleted."""
     old = Project.objects.create(slug="commercial", title_uz="Tijorat binosi fasadi")
@@ -131,7 +189,7 @@ def test_admin_changelist_and_add(client, superuser, seeded, app, model):
         (FinishVariant, {"code": "ALS-029"}),
         (Project, {"slug": "bodomzor"}),
         (ProjectShot, {"order": 0}),
-        (News, {"slug": "pe-vs-b1-vs-a2"}),
+        (News, {"slug": "pe-b1-a2-farqi"}),
         (TechnicalSection, {"slug": "fire"}),
     ],
 )

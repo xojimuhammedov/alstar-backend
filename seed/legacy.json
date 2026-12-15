@@ -1,5 +1,5 @@
 {
-  "_comment": "13-noyabr seed'idan qolgan yozuvlar. seed_alstar ularni o'chirmaydi, faqat nofaol qiladi (is_active=False).",
+  "_comment": "Oldingi seed'lar yozgan qiymatlar. Bazada hali ham shu qiymat tursa (admin o'zgartirmagan bo'lsa), seed_alstar uni yangilaydi: namunaviy yozuvlar va eski maqolalar nofaol qilinadi (o'chirilmaydi), yorliq va rasmlar (md5) almashtiriladi.",
   "finishes": [
     "mirror",
     "sparkling",
@@ -53,5 +53,24 @@
     "shopping",
     "office",
     "institutional"
-  ]
+  ],
+  "news": [
+    "what-is-aluminium-composite-panel",
+    "pe-vs-b1-vs-a2",
+    "how-acp-is-manufactured",
+    "surface-finish-and-architecture"
+  ],
+  "product_specs": {
+    "b1": "Yong‘inga chidamli o‘zak · B1",
+    "a2": "Yonmaydigan o‘zak · A2"
+  },
+  "images": {
+    "finish-metallic": "696fe7cfba2870427414709934af53bd",
+    "colour-metallic-als-003": "72163ea60994967c37065dc1c34da4b0",
+    "colour-metallic-als-008": "cfc9f2b1a0dab692041a3e2a09150579",
+    "colour-metallic-als-010": "11befb97f65219f8bd7fa9a198e989a8",
+    "colour-metallic-als-033": "c4456a30189e4c0429e068c4235e5138",
+    "colour-metallic-als-045": "f0c1e3e087fb47cdbab1601e8682399c",
+    "colour-metallic-als-051": "c036c2a29ab722e4ba47df59177876ca"
+  }
 }

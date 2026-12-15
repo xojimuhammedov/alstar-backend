@@ -1,10 +1,11 @@
-// Copies the colour catalogue and the projects from alstar-web into seed fixtures,
+// Copies the colour catalogue, projects, articles, contacts and product card texts
+// from alstar-web into seed fixtures,
 // so `seed_alstar` loads exactly what the site shows in its built-in (static) mode.
 //
 //   node seed/sync_from_web.mjs            # alstar-web next to this repo
 //   node seed/sync_from_web.mjs ../path/to/alstar-web
 //
-// Writes seed/catalog.json, seed/projects.json and copies the images they name
+// Writes seed/{catalog,projects,articles,contacts}.json, updates content.json and copies the images they name
 // into seed/images/ (largest WebP the site serves). Run `npm run images` in
 // alstar-web first if its photos changed.
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -30,6 +31,11 @@ try {
     mod,
     await vite.ssrLoadModule('/src/content/colourCatalog.ts'),
     await vite.ssrLoadModule('/src/content/projects.ts'),
+    await vite.ssrLoadModule('/src/content/articles.ts'),
+    await vite.ssrLoadModule('/src/config/site.ts'),
+    await vite.ssrLoadModule('/src/i18n/uz.ts'),
+    await vite.ssrLoadModule('/src/i18n/ru.ts'),
+    await vite.ssrLoadModule('/src/i18n/en.ts'),
   );
 } finally {
   await vite.close();
@@ -107,11 +113,89 @@ const projects = {
   })),
 };
 
+// ----------------------------------------------------------------- articles
+// The site's article format (blank-line paragraphs, "## ", "- ", **bold**) → the
+// HTML the admin's editor works with.
+const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (t) => escapeHtml(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+const toHtml = (body) =>
+  body
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) => {
+      if (block.startsWith('## ')) return `<h2>${inline(block.slice(3))}</h2>`;
+      const lines = block.split('\n');
+      if (lines.every((l) => l.startsWith('- '))) {
+        return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+      }
+      return `<p>${inline(block)}</p>`;
+    })
+    .join('');
+// Articles are Uzbek only; the four on the home page also have ru / en titles
+// (same mapping as `slugFor` in alstar-web/src/sections/News.tsx).
+const homeId = {
+  'alyuminiy-kompozit-panel-nima': 'acp',
+  'pe-b1-a2-farqi': 'fire',
+  'b1-granula-ishlab-chiqarish': 'granule',
+  'fasad-qoplamasi-bino-qiyofasi': 'finish',
+};
+const card = (lang, slug) =>
+  [mod[lang].news.feature, ...mod[lang].news.items].find((n) => n.id === homeId[slug]);
+const text = (uz, field, slug) => ({
+  uz,
+  ru: card('ru', slug)?.[field] ?? '',
+  en: card('en', slug)?.[field] ?? '',
+});
+const articles = {
+  _comment: 'alstar-web/src/content/articles.ts dan (seed/sync_from_web.mjs). Matn — HTML.',
+  articles: mod.articles.map((a) => ({
+    slug: a.slug,
+    date: a.date,
+    category: text(a.category, 'cat', a.slug),
+    title: text(a.title, 'title', a.slug),
+    image_alt: text(a.imageAlt, 'alt', a.slug),
+    excerpt: { uz: a.excerpt },
+    body: { uz: toHtml(a.body) },
+    image: builtImage(a.image),
+  })),
+};
+
+// ----------------------------------------------------------------- contacts
+const { site } = mod;
+const social = (id) => site.socials.find((x) => x.id === id)?.url ?? '';
+const contacts = {
+  _comment: 'alstar-web/src/config/site.ts dan (seed/sync_from_web.mjs).',
+  legal_name: site.legalName,
+  address: site.addressText,
+  city: site.address.city,
+  region: site.address.region,
+  postal_code: site.address.postalCode,
+  geo_region: site.geoRegion,
+  latitude: site.geo?.lat ?? null,
+  longitude: site.geo?.lng ?? null,
+  instagram: social('instagram'),
+  telegram: social('telegram'),
+  facebook: social('facebook'),
+  youtube: social('youtube'),
+};
+
+// Product cards live in content.json with the other dictionaries: refresh their texts.
+const contentPath = join(seedDir, 'content.json');
+const content = JSON.parse(readFileSync(contentPath, 'utf8'));
+for (const lang of ['uz', 'ru', 'en']) {
+  for (const item of content[lang].products.items) {
+    const now = mod[lang].products.items.find((p) => p.id === item.id);
+    for (const key of ['name', 'type', 'desc', 'spec']) if (now?.[key]) item[key] = now[key];
+  }
+}
+writeFileSync(contentPath, `${JSON.stringify(content, null, 2)}\n`);
+writeFileSync(join(seedDir, 'articles.json'), `${JSON.stringify(articles, null, 2)}\n`);
+writeFileSync(join(seedDir, 'contacts.json'), `${JSON.stringify(contacts, null, 2)}\n`);
 writeFileSync(join(seedDir, 'catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);
 writeFileSync(join(seedDir, 'projects.json'), `${JSON.stringify(projects, null, 2)}\n`);
 const colours = catalog.finishes.reduce((n, g) => n + g.variants.length, 0);
 console.log(
   `catalog.json: ${catalog.finishes.length} groups, ${colours} colours · ` +
     `projects.json: ${projects.projects.length} projects, ${projects.shots.length} shots · ` +
-    `${copied.length} images copied`,
+    `articles.json: ${articles.articles.length} articles · ${copied.length} images copied`,
 );

@@ -2,9 +2,11 @@
 
 Sources: ``seed/content.json`` (the uz / ru / en dictionaries exported from
 ``alstar-web/src/i18n``), ``seed/catalog.json`` and ``seed/projects.json`` (the
-colour catalogue and projects, from ``seed/sync_from_web.mjs``) and ``seed/images``
+colour catalogue and projects), ``seed/articles.json`` and ``seed/contacts.json``, all
+written by ``seed/sync_from_web.mjs``, and ``seed/images``
 (the largest WebP of every image). Rows left from the 13 Nov sample seed
-(``seed/legacy.json``) are switched off, never deleted.
+are switched off, never deleted; values an earlier seed wrote and nobody edited since
+(``seed/legacy.json``) are brought up to date.
 
 Safe to run repeatedly: existing rows (matched by slug) are left untouched, so
 edits made in the admin survive. ``--update`` overwrites texts from the
@@ -13,8 +15,9 @@ fixtures; images are only attached where a row has none.
 
 from __future__ import annotations
 
+import hashlib
 import json
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from django.conf import settings
@@ -33,14 +36,8 @@ SEED_DIR = Path(settings.BASE_DIR) / "seed"
 LANGS = ("uz", "ru", "en")
 
 PRODUCT_ACCENT = {"pe": "", "b1": "yellow", "a2": "red"}
-NEWS_SLUGS = {
-    "acp": "what-is-aluminium-composite-panel",
-    "fire": "pe-vs-b1-vs-a2",
-    "manufacturing": "how-acp-is-manufactured",
-    "finish": "surface-finish-and-architecture",
-}
-# Articles reuse the FAQ answer that covers the same topic as their body.
-NEWS_BODY_FROM_FAQ = {"acp": 0, "fire": 1}
+# Public articles on the site carry a date only; noon keeps it the same in every time zone.
+ARTICLE_TIME = time(12, 0)
 
 
 class Command(BaseCommand):
@@ -62,6 +59,7 @@ class Command(BaseCommand):
         self.update = options["update"]
         content = json.loads((SEED_DIR / "content.json").read_text(encoding="utf-8"))
         self.dicts = {lang: content[lang] for lang in LANGS}
+        self.legacy = self.load("legacy.json")
         self.stats: dict[str, int] = {}
 
         with transaction.atomic():
@@ -81,6 +79,10 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Seed tayyor ({summary or "o'zgarish yo'q"})."))
 
     # ------------------------------------------------------------------ utils
+
+    @staticmethod
+    def load(name: str) -> dict:
+        return json.loads((SEED_DIR / name).read_text(encoding="utf-8"))
 
     def per_lang(self, getter, field: str) -> dict[str, str]:
         """``{"name_uz": ..., "name_ru": ..., "name_en": ...}`` from each dictionary."""
@@ -111,13 +113,26 @@ class Command(BaseCommand):
             for key, value in defaults.items():
                 setattr(obj, key, value)
         needs_save = created or self.update
-        if image_name and not getattr(obj, image_field):
+        if image_name and (
+            not getattr(obj, image_field) or self.is_old_image(obj, image_field, image_name)
+        ):
             needs_save |= self.attach(obj, image_field, image_name)
         if needs_save:
             obj.save()
         if created:
             self.count(model)
         return obj
+
+    def is_old_image(self, obj, field: str, image_name: str) -> bool:
+        """The stored file is the one an earlier seed wrote (not an admin's upload)."""
+        old = self.legacy["images"].get(image_name)
+        if not old:
+            return False
+        try:
+            with getattr(obj, field).open("rb") as fh:
+                return hashlib.md5(fh.read(), usedforsecurity=False).hexdigest() == old
+        except OSError:
+            return False
 
     def attach(self, obj, field: str, image_name: str) -> bool:
         path = SEED_DIR / "images" / f"{image_name}.webp"
@@ -131,25 +146,25 @@ class Command(BaseCommand):
     # ---------------------------------------------------------------- content
 
     def seed_site_settings(self) -> None:
-        if SiteSettings.objects.exists():
+        """Kontaktlar: ``seed/contacts.json`` (alstar-web/src/config/site.ts)."""
+        data = self.load("contacts.json")
+        contacts = {
+            **self.names(data["address"], "address"),
+            **{k: v for k, v in data.items() if k not in ("_comment", "address")},
+        }
+        row = SiteSettings.objects.order_by("created_at").first()
+        if row is None:
+            # Other values are the model defaults; unconfirmed figures stay null.
+            SiteSettings.objects.create(phone_secondary="+998 77 000 89 00", **contacts)
+            self.stats["Sayt sozlamalari"] = 1
             return
-        # Values from alstar-web/src/config/site.ts; unconfirmed figures stay null.
-        SiteSettings.objects.create(
-            company_name="ALSTAR",
-            legal_name="ALSTAR",
-            tagline="Aluminium Composite Panel",
-            email="info@alstar.uz",
-            phone_primary="+998 77 000 87 00",
-            phone_secondary="+998 77 000 89 00",
-            founding_year=2013,
-            country="UZ",
-            geo_region="UZ",
-            stats_years=13,
-            stats_facility_m2=None,
-            stats_projects=None,
-            stats_team=100,
-        )
-        self.stats["Sayt sozlamalari"] = 1
+        # The first seed left the contacts empty. Fill them once, and only if nobody has
+        # started filling them in the admin.
+        if row.legal_name == "ALSTAR" and not row.address_uz and not row.social_links:
+            for key, value in contacts.items():
+                setattr(row, key, value)
+            row.save()
+            self.stdout.write("Sayt sozlamalari: kontaktlar to'ldirildi")
 
     def seed_products(self) -> None:
         for i, item in enumerate(self.dicts["en"]["products"]["items"]):
@@ -167,7 +182,12 @@ class Command(BaseCommand):
                 **self.per_lang(lambda d, f=find: f(d)["spec"], "spec"),
                 **self.per_lang(lambda d, f=find: f(d)["imageAlt"], "image_alt"),
             }
-            self.upsert(Product, pid, defaults, image_name=f"product-{pid}")
+            product = self.upsert(Product, pid, defaults, image_name=f"product-{pid}")
+            if product.spec_uz == self.legacy["product_specs"].get(pid):
+                for lang in LANGS:
+                    setattr(product, f"spec_{lang}", defaults[f"spec_{lang}"])
+                product.save()
+                self.stdout.write(f"Yorliq yangilandi: {product.name_uz}")
 
     def seed_finishes(self) -> None:
         """Katalog bo'limlari va ranglar: ``seed/catalog.json`` (alstar-web'dagi katalog)."""
@@ -232,39 +252,37 @@ class Command(BaseCommand):
 
     def retire_legacy(self) -> None:
         """13-noyabr seed'idagi namunaviy yozuvlarni nofaol qilish (o'chirmasdan)."""
-        legacy = json.loads((SEED_DIR / "legacy.json").read_text(encoding="utf-8"))
         targets = ((Finish, "finishes"), (FinishVariant, "variants"), (Project, "projects"))
         for model, key in targets:
-            n = model.objects.filter(slug__in=legacy[key], is_active=True).update(is_active=False)
+            n = model.objects.filter(slug__in=self.legacy[key], is_active=True).update(
+                is_active=False
+            )
             if n:
                 self.stdout.write(f"Nofaol qilindi — {model._meta.verbose_name_plural}: {n}")
 
     def seed_news(self) -> None:
-        now = timezone.now()
-        entries = [("acp", lambda d: d["news"]["feature"])] + [
-            (
-                item["id"],
-                lambda d, nid=item["id"]: next(a for a in d["news"]["items"] if a["id"] == nid),
+        """Maqolalar: ``seed/articles.json`` (alstar-web/src/content/articles.ts)."""
+        articles = self.load("articles.json")["articles"]
+        if not News.objects.filter(slug__in=[a["slug"] for a in articles]).exists():
+            # First run with the real articles: hide the four samples they replace.
+            n = News.objects.filter(slug__in=self.legacy["news"], is_active=True).update(
+                is_active=False, is_featured=False
             )
-            for item in self.dicts["en"]["news"]["items"]
-        ]
-        for i, (nid, find) in enumerate(entries):
+            if n:
+                self.stdout.write(f"Nofaol qilindi — eski maqolalar: {n}")
+        for i, item in enumerate(articles):
+            noon = datetime.combine(date.fromisoformat(item["date"]), ARTICLE_TIME)
             defaults = {
-                "is_featured": nid == "acp",
-                "published_at": now - timedelta(days=i * 7),
-                **self.per_lang(lambda d, f=find: f(d)["cat"], "category"),
-                **self.per_lang(lambda d, f=find: f(d)["title"], "title"),
-                **self.per_lang(lambda d, f=find: f(d)["alt"], "image_alt"),
+                "is_featured": i == 0,
+                # Same day for all: a minute apart keeps the site's order.
+                "published_at": timezone.make_aware(noon) - timedelta(minutes=i),
+                **self.names(item["category"], "category"),
+                **self.names(item["title"], "title"),
+                **self.names(item["excerpt"], "excerpt"),
+                **self.names(item["body"], "body"),
+                **self.names(item["image_alt"], "image_alt"),
             }
-            if nid in NEWS_BODY_FROM_FAQ:
-                idx = NEWS_BODY_FROM_FAQ[nid]
-                defaults.update(
-                    self.per_lang(lambda d, idx=idx: d["faq"]["items"][idx]["a"], "excerpt")
-                )
-                defaults.update(
-                    self.per_lang(lambda d, idx=idx: d["faq"]["items"][idx]["a"], "body")
-                )
-            self.upsert(News, NEWS_SLUGS[nid], defaults, image_name=f"news-{nid}")
+            self.upsert(News, item["slug"], defaults, image_name=item["image"])
 
     def seed_technical(self) -> None:
         for i, item in enumerate(self.dicts["en"]["technical"]["items"]):

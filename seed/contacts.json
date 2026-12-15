@@ -1,0 +1,19 @@
+{
+  "_comment": "alstar-web/src/config/site.ts dan (seed/sync_from_web.mjs).",
+  "legal_name": "“GOLDEN HAPPINESS” MChJ",
+  "address": {
+    "uz": "Toshkent sh., Izza ko‘chasi, 59",
+    "ru": "г. Ташкент, ул. Изза, 59",
+    "en": "59 Izza Street, Tashkent, Uzbekistan"
+  },
+  "city": "Toshkent",
+  "region": "Toshkent",
+  "postal_code": "",
+  "geo_region": "UZ-TK",
+  "latitude": 41.278252,
+  "longitude": 69.146433,
+  "instagram": "https://www.instagram.com/alstar.uz",
+  "telegram": "https://t.me/AlstarDibond",
+  "facebook": "https://www.facebook.com/profile.php?id=61553429155300",
+  "youtube": "https://www.youtube.com/@uzbekistanalstar4978"
+}

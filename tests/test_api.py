@@ -160,12 +160,21 @@ def test_project_shots(api, seeded):
 
 def test_news_list_featured_first_and_detail(api, seeded):
     body = api.get("/api/news/?lang=en").json()
-    assert body["count"] == 4
-    assert body["results"][0]["slug"] == "what-is-aluminium-composite-panel"
+    assert body["count"] == 8
+    # Same order as the site's articles page.
+    assert [n["slug"] for n in body["results"]][:3] == [
+        "alyuminiy-kompozit-panel-nima",
+        "pe-b1-a2-farqi",
+        "b1-granula-ishlab-chiqarish",
+    ]
     assert body["results"][0]["is_featured"] is True
-    detail = api.get("/api/news/pe-vs-b1-vs-a2/?lang=uz").json()
+    assert body["results"][0]["title"] == "What Is an Aluminium Composite Panel?"
+    assert body["results"][0]["published_at"].startswith("2026-11-24")
+    detail = api.get("/api/news/pe-b1-a2-farqi/?lang=uz").json()
     assert detail["title"] == "PE, B1 va A2: farqi nimada?"
-    assert detail["body"].startswith("Farq o‘zakda")
+    # HTML for the admin's editor, no leftovers of the site's markup.
+    assert detail["body"].startswith("<p>") and "<h2>" in detail["body"]
+    assert "**" not in detail["body"] and "## " not in detail["body"]
 
 
 def test_unpublished_news_hidden(api, seeded):
@@ -173,11 +182,11 @@ def test_unpublished_news_hidden(api, seeded):
 
     from django.utils import timezone
 
-    News.objects.filter(slug="pe-vs-b1-vs-a2").update(
+    News.objects.filter(slug="pe-b1-a2-farqi").update(
         published_at=timezone.now() + timedelta(days=3)
     )
-    assert api.get("/api/news/").json()["count"] == 3
-    assert api.get("/api/news/pe-vs-b1-vs-a2/").status_code == 404
+    assert api.get("/api/news/").json()["count"] == 7
+    assert api.get("/api/news/pe-b1-a2-farqi/").status_code == 404
 
 
 def test_technical_sections_with_documents(api, seeded):
@@ -220,7 +229,9 @@ def test_site_settings(api, seeded):
     assert data["email"] == "info@alstar.uz"
     assert data["phones"] == ["+998 77 000 87 00", "+998 77 000 89 00"]
     assert data["stats"] == {"years": 13, "facility_m2": None, "projects": None, "team": 100}
-    assert data["geo"] is None
+    assert data["geo"] == {"lat": 41.278252, "lng": 69.146433}
+    assert data["address_uz"] == "Toshkent sh., Izza ko‘chasi, 59"
+    assert len(data["same_as"]) == 4
 
 
 def test_home_aggregates_everything(api, seeded):
@@ -229,6 +240,7 @@ def test_home_aggregates_everything(api, seeded):
     assert len(data["products"]) == 3
     assert len(data["finishes"]) == 6
     assert len(data["news"]) == 4
+    assert data["news"][0]["slug"] == "alyuminiy-kompozit-panel-nima"
     assert data["products"][0]["name"] == "ALSTAR PE"
 
 
