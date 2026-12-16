@@ -124,7 +124,7 @@ class ContentView(APIView):
             "shots": many(ProjectShotSerializer, shots.select_related("project")),
             "news": many(NewsDetailSerializer, News.objects.published().prefetch_related("images")),
             "technical": many(TechnicalSectionSerializer, sections_with_documents()),
-            "certificates": many(CertificateSerializer, Certificate.objects.current()),
+            "certificates": many(CertificateSerializer, Certificate.objects.active()),
             "faq": many(FaqSerializer, Faq.objects.active()),
         }
         return Response(with_image_info(content))

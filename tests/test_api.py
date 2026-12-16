@@ -1,10 +1,8 @@
 import hashlib
-from datetime import timedelta
 
 import pytest
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.utils import timezone
 
 from apps.catalog.models import Certificate, Product, TechnicalDocument, TechnicalSection
 from apps.news.models import News
@@ -246,25 +244,17 @@ def test_content_lists_documents_in_constant_queries(api, seeded, django_assert_
     assert doc["file_size"] == 13
 
 
-def test_expired_certificates_are_hidden(api, seeded):
-    def slugs(url="/api/certificates/"):
-        return [c["slug"] for c in api.get(url).json()]
+def test_expired_certificates_stay_visible(api, seeded):
+    def slugs():
+        return [c["slug"] for c in api.get("/api/certificates/").json()]
 
-    # The FR B1 report ended on 11.03.2026.
-    assert "fire-b1" not in slugs() and "iso-9001" in slugs()
-    assert api.get("/api/certificates/fire-b1/").status_code == 404
+    # The FR B1 report ended on 11.03.2026; the site shows it with that date.
+    assert Certificate.objects.get(slug="fire-b1").days_left < 0
+    assert slugs()[0] == "fire-b1"
+    assert api.get("/api/certificates/fire-b1/").json()["valid_until"] == "2026-03-11"
 
-    today = timezone.localdate()
-    iso = Certificate.objects.filter(slug="iso-9001")
-    iso.update(valid_until=today)
-    assert "iso-9001" in slugs()  # the last day still counts
-    iso.update(valid_until=today - timedelta(days=1))
-    assert "iso-9001" not in slugs()
-    assert "iso-9001" not in [c["slug"] for c in api.get("/api/content/").json()["certificates"]]
-    iso.update(valid_until=None)
-    assert "iso-9001" in slugs()
-    iso.update(is_active=False)
-    assert "iso-9001" not in slugs()
+    Certificate.objects.filter(slug="fire-b1").update(is_active=False)
+    assert "fire-b1" not in slugs()
 
 
 def test_certificate_fields(api, seeded):
@@ -314,7 +304,7 @@ def test_content_for_the_site(api, seeded, django_assert_max_num_queries):
         "shots": 21,
         "news": 8,
         "technical": 5,
-        "certificates": 9,  # 10 minus the expired FR B1 report
+        "certificates": 10,
         "faq": 6,
     }
     # Every language at once, full bodies, and the image facts the site compares.

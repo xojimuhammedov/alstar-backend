@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from django.core.validators import FileExtensionValidator
 from django.db import models
-from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -227,15 +226,11 @@ class TechnicalDocument(OrderedModel):
         return stored_size(self.file)
 
 
-class CertificateQuerySet(ActiveQuerySet):
-    def current(self):
-        """Active and not expired — what the site may show (ALSTAR: no expired documents)."""
-        today = timezone.localdate()
-        return self.active().filter(Q(valid_until__isnull=True) | Q(valid_until__gte=today))
-
-
 class Certificate(OrderedModel):
-    """A slide of the certificate carousel, also listed in the Technical Center."""
+    """A slide of the certificate carousel, also listed in the Technical Center.
+
+    Expired ones stay on the site with their date; ``is_active`` is the only way to hide one.
+    """
 
     class Kind(models.TextChoices):
         CERTIFICATE = "certificate", "Sertifikat"
@@ -260,7 +255,7 @@ class Certificate(OrderedModel):
         null=True,
         blank=True,
         db_index=True,
-        help_text="Shu kundan keyin saytda avtomatik yashiriladi. Muddatsiz bo'lsa bo'sh qoldiring",
+        help_text="Saytda sertifikat yonida yoziladi. Muddatsiz bo'lsa bo'sh qoldiring.",
     )
     is_fire = models.BooleanField(
         "Yong'in xavfsizligi hujjati",
@@ -282,7 +277,7 @@ class Certificate(OrderedModel):
     )
     pages = models.PositiveSmallIntegerField("Sahifalar soni", default=1)
 
-    objects = CertificateQuerySet.as_manager()
+    objects = ActiveQuerySet.as_manager()
 
     class Meta(OrderedModel.Meta):
         verbose_name = "Sertifikat"

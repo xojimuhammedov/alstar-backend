@@ -63,7 +63,7 @@ Barcha kontent endpointlari ochiq (faqat o'qish). Yozish — adminka orqali.
 | GET | `/api/news/`, `/api/news/{slug}/` | faqat chop etilganlar, asosiy maqola birinchi |
 | GET | `/api/technical/sections/` | Texnik markaz bo'limlari + hujjatlar |
 | GET | `/api/technical/documents/` | `?section=certificates&product=a2&language=ru` |
-| GET | `/api/certificates/`, `/api/certificates/{slug}/` | sertifikat va patentlar; `valid_until` o'tganlari qaytmaydi |
+| GET | `/api/certificates/`, `/api/certificates/{slug}/` | sertifikat va patentlar; `valid_until` — amal qilish muddati |
 | GET | `/api/faq/` | |
 | POST | `/api/leads/` | ariza (quyida) |
 | POST | `/api/auth/token/`, `/api/auth/token/refresh/` | JWT |
@@ -106,8 +106,8 @@ berilsa, har bir yangi ariza Telegram'ga yuboriladi.
 - **Ranglar** — har bir katalog bo'limi ichida ranglar (kod, RAL yoki tur, 3 tilda nom, rasm).
   "Kartada ko'rsatish" belgilangan rang nomi saytdagi panel ostida chiqadi. Yuklangan
   PNG/JPG avtomatik WebP (eni 1400px gacha) ga o'giriladi.
-- **Sertifikatlar** — rasm, PDF, 3 tilda nom, amal qilish muddati. Muddati o'tgani saytda
-  avtomatik yashiriladi; ro'yxatda "Tugayapti" (60 kun qolganda) va "Muddati o'tgan" belgisi chiqadi.
+- **Sertifikatlar** — rasm, PDF, 3 tilda nom, amal qilish muddati. Muddati o'tgani ham
+  saytda turadi (yashirish uchun "Faol"ni o'chiring); ro'yxatda "Tugayapti" (60 kun qolganda) va "Muddati o'tgan" belgisi chiqadi.
 - **Texnik hujjatlar** — yuklangan fayl saytning Texnik markazida chiqadi. Katalog uchun
   "Yuklab olish" bo'limini tanlang.
 - **Sayt sozlamalari** — bitta yozuv (qo'shib/o'chirib bo'lmaydi). Bo'sh qoldirilgan

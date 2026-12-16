@@ -145,11 +145,11 @@ class TechnicalDocumentViewSet(viewsets.ReadOnlyModelViewSet):
 @extend_schema_view(list=_lang, retrieve=_lang)
 @extend_schema(tags=["Texnik markaz"])
 class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
-    """Sertifikat va patentlar. Muddati (`valid_until`) o'tganlari qaytmaydi."""
+    """Sertifikat va patentlar, muddati (`valid_until`) o'tganlari ham."""
 
     serializer_class = CertificateSerializer
     lookup_field = "slug"
     pagination_class = None
 
     def get_queryset(self):
-        return Certificate.objects.current()
+        return Certificate.objects.active()
