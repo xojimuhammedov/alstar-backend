@@ -37,7 +37,7 @@ config/                 settings, urls, admin sayt + dashboard
 apps/common/            BaseModel (UUID, vaqt), tarjima serializer, admin helperlar
 apps/accounts/          User modeli, /api/auth/me/
 apps/core/              SiteSettings (yagona yozuv), FAQ, /api/home/, /api/site/
-apps/catalog/           Product (PE/B1/A2), Finish (katalog bo'limi) + FinishVariant (rang), TechnicalSection + TechnicalDocument
+apps/catalog/           Product (PE/B1/A2), Finish (katalog bo'limi) + FinishVariant (rang), TechnicalSection + TechnicalDocument, Certificate
 apps/projects/          Project + galereya + ProjectShot (foto devor)
 apps/news/              News (maqolalar) + galereya
 apps/leads/             Lead (arizalar), Telegram xabarnoma
@@ -63,6 +63,7 @@ Barcha kontent endpointlari ochiq (faqat o'qish). Yozish — adminka orqali.
 | GET | `/api/news/`, `/api/news/{slug}/` | faqat chop etilganlar, asosiy maqola birinchi |
 | GET | `/api/technical/sections/` | Texnik markaz bo'limlari + hujjatlar |
 | GET | `/api/technical/documents/` | `?section=certificates&product=a2&language=ru` |
+| GET | `/api/certificates/`, `/api/certificates/{slug}/` | sertifikat va patentlar; `valid_until` o'tganlari qaytmaydi |
 | GET | `/api/faq/` | |
 | POST | `/api/leads/` | ariza (quyida) |
 | POST | `/api/auth/token/`, `/api/auth/token/refresh/` | JWT |
@@ -105,6 +106,10 @@ berilsa, har bir yangi ariza Telegram'ga yuboriladi.
 - **Ranglar** — har bir katalog bo'limi ichida ranglar (kod, RAL yoki tur, 3 tilda nom, rasm).
   "Kartada ko'rsatish" belgilangan rang nomi saytdagi panel ostida chiqadi. Yuklangan
   PNG/JPG avtomatik WebP (eni 1400px gacha) ga o'giriladi.
+- **Sertifikatlar** — rasm, PDF, 3 tilda nom, amal qilish muddati. Muddati o'tgani saytda
+  avtomatik yashiriladi; ro'yxatda "Tugayapti" (60 kun qolganda) va "Muddati o'tgan" belgisi chiqadi.
+- **Texnik hujjatlar** — yuklangan fayl saytning Texnik markazida chiqadi. Katalog uchun
+  "Yuklab olish" bo'limini tanlang.
 - **Sayt sozlamalari** — bitta yozuv (qo'shib/o'chirib bo'lmaydi). Bo'sh qoldirilgan
   statistika saytda ko'rinmaydi (`site.ts` dagi `null` bilan bir xil).
 
@@ -117,6 +122,7 @@ berilsa, har bir yangi ariza Telegram'ga yuboriladi.
   `<bo'lim>-<kod>` (`matte-als-028`), shuning uchun ALS-050 ikki marta bo'lsa ham to'qnashmaydi.
 - Loyihalar — `seed/projects.json`: 7 loyiha (asosiy rasm + 2 galereya rasmi) va 21 ta foto
   devor rasmi (`alstar-web/src/content/projects.ts`).
+- Sertifikatlar — `seed/certificates.json` (`alstar-web/src/content/certificates.ts`).
 - Maqolalar — `seed/articles.json`: saytdagi 8 maqola (matn HTML'ga o'girilgan). Kontaktlar —
   `seed/contacts.json` (`alstar-web/src/config/site.ts`).
 - Oldingi seed yozgan va hali hech kim o'zgartirmagan qiymatlar (`seed/legacy.json`: yorliqlar,

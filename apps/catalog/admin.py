@@ -6,7 +6,17 @@ from unfold.decorators import display
 
 from apps.common.admin import image_preview, language_fieldsets
 
-from .models import Finish, FinishVariant, Product, TechnicalDocument, TechnicalSection
+from .models import (
+    Certificate,
+    Finish,
+    FinishVariant,
+    Product,
+    TechnicalDocument,
+    TechnicalSection,
+)
+
+# The list marks a certificate this long before its term ends, so it can be renewed.
+EXPIRY_WARNING_DAYS = 60
 
 
 class ImagePreviewMixin:
@@ -236,3 +246,58 @@ class TechnicalDocumentAdmin(ModelAdmin):
         ),
         *language_fieldsets("title"),
     ]
+
+
+@admin.register(Certificate)
+class CertificateAdmin(ImagePreviewMixin, ModelAdmin):
+    list_display = (
+        "thumbnail",
+        "title_uz",
+        "kind",
+        "valid_until",
+        "validity",
+        "is_fire",
+        "order",
+        "is_active",
+    )
+    list_display_links = ("thumbnail", "title_uz")
+    list_editable = ("order", "is_active")
+    list_filter = ("kind", "is_fire", "is_active")
+    search_fields = ("title_uz", "title_ru", "title_en", "issuer_uz", "slug")
+    prepopulated_fields = {"slug": ("title_en",)}
+    readonly_fields = ("large_preview", "created_at", "updated_at")
+    fieldsets = [
+        (
+            "Umumiy",
+            {
+                "classes": ["tab"],
+                "fields": [
+                    "slug",
+                    "kind",
+                    "valid_until",
+                    "is_fire",
+                    "order",
+                    "is_active",
+                    "image",
+                    "large_preview",
+                    "file",
+                    "pages",
+                    "created_at",
+                    "updated_at",
+                ],
+            },
+        ),
+        *language_fieldsets("title", "issuer"),
+    ]
+
+    @display(
+        description="Holati",
+        label={"Amalda": "success", "Tugayapti": "warning", "Muddati o'tgan": "danger"},
+    )
+    def validity(self, obj):
+        days = obj.days_left
+        if days is None:
+            return "Muddatsiz"
+        if days < 0:
+            return "Muddati o'tgan"
+        return "Tugayapti" if days <= EXPIRY_WARNING_DAYS else "Amalda"

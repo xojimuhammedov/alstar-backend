@@ -2,7 +2,14 @@ from rest_framework import serializers
 
 from apps.common.serializers import TranslatedModelSerializer, translated
 
-from .models import Finish, FinishVariant, Product, TechnicalDocument, TechnicalSection
+from .models import (
+    Certificate,
+    Finish,
+    FinishVariant,
+    Product,
+    TechnicalDocument,
+    TechnicalSection,
+)
 
 
 class ProductListSerializer(TranslatedModelSerializer):
@@ -129,3 +136,24 @@ class TechnicalSectionSerializer(TranslatedModelSerializer):
         if docs is None:
             docs = obj.documents.active()
         return TechnicalDocumentSerializer(docs, many=True, context=self.context).data
+
+
+class CertificateSerializer(TranslatedModelSerializer):
+    file_size = serializers.IntegerField(read_only=True, allow_null=True)
+
+    class Meta:
+        model = Certificate
+        translated_fields = ("title", "issuer")
+        fields = [
+            "id",
+            "slug",
+            "kind",
+            "order",
+            "image",
+            "file",
+            "file_size",
+            "pages",
+            "valid_until",
+            "is_fire",
+            *translated("title", "issuer"),
+        ]

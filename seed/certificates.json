@@ -1,0 +1,185 @@
+{
+  "_comment": "alstar-web/src/content/certificates.ts dan (seed/sync_from_web.mjs).",
+  "certificates": [
+    {
+      "slug": "fire-b1",
+      "kind": "certificate",
+      "title": {
+        "uz": "Yong‘in xavfsizligi — FR B1",
+        "ru": "Пожарная безопасность — FR B1",
+        "en": "Fire safety — FR B1"
+      },
+      "issuer": {
+        "uz": "FVV Yong‘in xavfsizligi ilmiy-tadqiqot instituti · sinov bayonnomasi № 64",
+        "ru": "НИИ пожарной безопасности МЧС РУз · протокол испытания № 64",
+        "en": "Fire Safety Research Institute, Ministry of Emergencies · test report No. 64"
+      },
+      "valid_until": "2026-03-11",
+      "is_fire": true,
+      "pages": 3,
+      "image": "cert-01"
+    },
+    {
+      "slug": "fire-ng-ru",
+      "kind": "certificate",
+      "title": {
+        "uz": "Yonmaslik sertifikati (NG)",
+        "ru": "Сертификат пожарной безопасности (НГ)",
+        "en": "Non-combustibility certificate (NG)"
+      },
+      "issuer": {
+        "uz": "Rossiya, GOST R 57270-2016 · № ROSS RU.32079.04SPB1.OS14.59713",
+        "ru": "Россия, ГОСТ Р 57270-2016 · № РОСС RU.32079.04СПБ1.ОС14.59713",
+        "en": "Russia, GOST R 57270-2016 · No. ROSS RU.32079.04SPB1.OS14.59713"
+      },
+      "valid_until": "2029-08-29",
+      "is_fire": true,
+      "pages": 1,
+      "image": "cert-02"
+    },
+    {
+      "slug": "conformity",
+      "kind": "certificate",
+      "title": {
+        "uz": "Muvofiqlik sertifikati",
+        "ru": "Сертификат соответствия",
+        "en": "Certificate of conformity"
+      },
+      "issuer": {
+        "uz": "O‘zbekiston milliy sertifikatlashtirish tizimi · № UZ.SMT-01-0098-29657",
+        "ru": "Национальная система сертификации РУз · № UZ.SMT-01-0098-29657",
+        "en": "National Certification System of Uzbekistan · No. UZ.SMT-01-0098-29657"
+      },
+      "valid_until": "2029-05-13",
+      "is_fire": false,
+      "pages": 3,
+      "image": "cert-03"
+    },
+    {
+      "slug": "iso-9001",
+      "kind": "certificate",
+      "title": {
+        "uz": "ISO 9001:2015",
+        "ru": "ISO 9001:2015",
+        "en": "ISO 9001:2015"
+      },
+      "issuer": {
+        "uz": "Sifat menejmenti tizimi · ASTRAIA Certification",
+        "ru": "Система менеджмента качества · ASTRAIA Certification",
+        "en": "Quality management system · ASTRAIA Certification"
+      },
+      "valid_until": "2027-06-02",
+      "is_fire": false,
+      "pages": 11,
+      "image": "cert-04"
+    },
+    {
+      "slug": "standard",
+      "kind": "document",
+      "title": {
+        "uz": "Tashkilot standarti",
+        "ru": "Стандарт организации",
+        "en": "Company standard"
+      },
+      "issuer": {
+        "uz": "Ts 24390170-001:2023 · Alyuminiy kompozit panellar. Texnik shartlar",
+        "ru": "Ts 24390170-001:2023 · Панели алюминиевые композитные. ТУ",
+        "en": "Ts 24390170-001:2023 · Aluminium composite panels. Specifications"
+      },
+      "valid_until": null,
+      "is_fire": false,
+      "pages": 23,
+      "image": "cert-05"
+    },
+    {
+      "slug": "registration-2025",
+      "kind": "document",
+      "title": {
+        "uz": "Davlat ro‘yxatidan o‘tganlik guvohnomasi",
+        "ru": "Свидетельство о государственной регистрации",
+        "en": "State registration certificate"
+      },
+      "issuer": {
+        "uz": "«GOLDEN HAPPINESS» MChJ · 2025",
+        "ru": "ООО «GOLDEN HAPPINESS» · 2025",
+        "en": "GOLDEN HAPPINESS LLC · 2025"
+      },
+      "valid_until": null,
+      "is_fire": false,
+      "pages": 1,
+      "image": "cert-06"
+    },
+    {
+      "slug": "registration",
+      "kind": "document",
+      "title": {
+        "uz": "Davlat ro‘yxatidan o‘tganlik guvohnomasi",
+        "ru": "Свидетельство о государственной регистрации",
+        "en": "State registration certificate"
+      },
+      "issuer": {
+        "uz": "«GOLDEN HAPPINESS» MChJ · Uchtepa tumani",
+        "ru": "ООО «GOLDEN HAPPINESS» · Учтепинский район",
+        "en": "GOLDEN HAPPINESS LLC · Uchtepa district"
+      },
+      "valid_until": null,
+      "is_fire": false,
+      "pages": 1,
+      "image": "cert-07"
+    },
+    {
+      "slug": "trademark-alstar",
+      "kind": "patent",
+      "title": {
+        "uz": "Tovar belgisi guvohnomasi",
+        "ru": "Свидетельство на товарный знак",
+        "en": "Trademark certificate"
+      },
+      "issuer": {
+        "uz": "O‘zbekiston Adliya vazirligi · № MGU 45892",
+        "ru": "Министерство юстиции РУз · № MGU 45892",
+        "en": "Ministry of Justice of Uzbekistan · No. MGU 45892"
+      },
+      "valid_until": "2031-09-27",
+      "is_fire": false,
+      "pages": 6,
+      "image": "cert-08"
+    },
+    {
+      "slug": "trademark-45639",
+      "kind": "patent",
+      "title": {
+        "uz": "Tovar belgisi guvohnomasi",
+        "ru": "Свидетельство на товарный знак",
+        "en": "Trademark certificate"
+      },
+      "issuer": {
+        "uz": "O‘zbekiston Adliya vazirligi · № MGU 45639",
+        "ru": "Министерство юстиции РУз · № MGU 45639",
+        "en": "Ministry of Justice of Uzbekistan · No. MGU 45639"
+      },
+      "valid_until": "2031-10-14",
+      "is_fire": false,
+      "pages": 3,
+      "image": "cert-09"
+    },
+    {
+      "slug": "trademark-45642",
+      "kind": "patent",
+      "title": {
+        "uz": "Tovar belgisi guvohnomasi",
+        "ru": "Свидетельство на товарный знак",
+        "en": "Trademark certificate"
+      },
+      "issuer": {
+        "uz": "O‘zbekiston Adliya vazirligi · № MGU 45642",
+        "ru": "Министерство юстиции РУз · № MGU 45642",
+        "en": "Ministry of Justice of Uzbekistan · No. MGU 45642"
+      },
+      "valid_until": "2031-10-14",
+      "is_fire": false,
+      "pages": 3,
+      "image": "cert-10"
+    }
+  ]
+}

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.common.images import optimize_image
-from apps.common.models import ActiveQuerySet, OrderedModel, UploadTo
+from apps.common.models import ActiveQuerySet, NamedUploadTo, OrderedModel, UploadTo
 
 
 class Product(OrderedModel):
@@ -168,6 +170,14 @@ class TechnicalSection(OrderedModel):
         return self.title_uz
 
 
+def stored_size(file) -> int | None:
+    """Size in bytes, or None when there is no file (or it is missing on disk)."""
+    try:
+        return file.size if file else None
+    except OSError:
+        return None
+
+
 DOCUMENT_EXTENSIONS = ["pdf", "doc", "docx", "xls", "xlsx", "zip", "dwg", "jpg", "png"]
 
 
@@ -192,7 +202,8 @@ class TechnicalDocument(OrderedModel):
     title_en = models.CharField("Sarlavha (en)", max_length=200, blank=True)
     file = models.FileField(
         "Fayl",
-        upload_to=UploadTo("technical/files"),
+        max_length=200,
+        upload_to=NamedUploadTo("technical/files"),
         validators=[FileExtensionValidator(DOCUMENT_EXTENSIONS)],
     )
     language = models.CharField(
@@ -213,7 +224,82 @@ class TechnicalDocument(OrderedModel):
 
     @property
     def file_size(self) -> int | None:
-        try:
-            return self.file.size if self.file else None
-        except (FileNotFoundError, OSError):
-            return None
+        return stored_size(self.file)
+
+
+class CertificateQuerySet(ActiveQuerySet):
+    def current(self):
+        """Active and not expired — what the site may show (ALSTAR: no expired documents)."""
+        today = timezone.localdate()
+        return self.active().filter(Q(valid_until__isnull=True) | Q(valid_until__gte=today))
+
+
+class Certificate(OrderedModel):
+    """A slide of the certificate carousel, also listed in the Technical Center."""
+
+    class Kind(models.TextChoices):
+        CERTIFICATE = "certificate", "Sertifikat"
+        DOCUMENT = "document", "Hujjat"
+        PATENT = "patent", "Patent"
+
+    slug = models.SlugField(
+        "Slug",
+        max_length=80,
+        unique=True,
+        help_text="Saytdagi havola: iso-9001 → #cert-iso-9001",
+    )
+    kind = models.CharField("Turi", max_length=20, choices=Kind.choices, default=Kind.CERTIFICATE)
+    title_uz = models.CharField("Nomi (uz)", max_length=200)
+    title_ru = models.CharField("Nomi (ru)", max_length=200, blank=True)
+    title_en = models.CharField("Nomi (en)", max_length=200, blank=True)
+    issuer_uz = models.CharField("Kim bergan, raqami (uz)", max_length=255, blank=True)
+    issuer_ru = models.CharField("Kim bergan, raqami (ru)", max_length=255, blank=True)
+    issuer_en = models.CharField("Kim bergan, raqami (en)", max_length=255, blank=True)
+    valid_until = models.DateField(
+        "Amal qilish muddati",
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="Shu kundan keyin saytda avtomatik yashiriladi. Muddatsiz bo'lsa bo'sh qoldiring",
+    )
+    is_fire = models.BooleanField(
+        "Yong'in xavfsizligi hujjati",
+        default=False,
+        help_text="Texnik markazdagi «Yong'in xavfsizligi hujjatlari» bo'limida ham chiqadi.",
+    )
+    image = models.ImageField(
+        "Rasm",
+        upload_to=UploadTo("certificates"),
+        help_text="Hujjatning birinchi sahifasi (JPG/PNG). WebP ga avtomatik o'giriladi.",
+    )
+    file = models.FileField(
+        "To'liq fayl (PDF)",
+        max_length=200,
+        upload_to=NamedUploadTo("certificates/files"),
+        validators=[FileExtensionValidator(["pdf", "jpg", "jpeg", "png"])],
+        blank=True,
+        help_text="«Yuklab olish» tugmasi shu faylni beradi; bo'sh bo'lsa — birinchi sahifa rasmi.",
+    )
+    pages = models.PositiveSmallIntegerField("Sahifalar soni", default=1)
+
+    objects = CertificateQuerySet.as_manager()
+
+    class Meta(OrderedModel.Meta):
+        verbose_name = "Sertifikat"
+        verbose_name_plural = "Sertifikatlar"
+
+    def __str__(self) -> str:
+        return self.title_uz
+
+    def save(self, *args, **kwargs):
+        optimize_image(self.image)
+        super().save(*args, **kwargs)
+
+    @property
+    def days_left(self) -> int | None:
+        """Days until the term ends (negative = expired); None without a term."""
+        return (self.valid_until - timezone.localdate()).days if self.valid_until else None
+
+    @property
+    def file_size(self) -> int | None:
+        return stored_size(self.file)

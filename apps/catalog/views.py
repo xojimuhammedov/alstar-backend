@@ -4,8 +4,16 @@ from rest_framework import filters, viewsets
 
 from apps.common.views import LANG_PARAMETER
 
-from .models import Finish, FinishVariant, Product, TechnicalDocument, TechnicalSection
+from .models import (
+    Certificate,
+    Finish,
+    FinishVariant,
+    Product,
+    TechnicalDocument,
+    TechnicalSection,
+)
 from .serializers import (
+    CertificateSerializer,
     FinishSerializer,
     FinishVariantSerializer,
     ProductDetailSerializer,
@@ -92,6 +100,17 @@ class FinishVariantViewSet(viewsets.ReadOnlyModelViewSet):
         return qs
 
 
+def sections_with_documents():
+    """Faol texnik bo'limlar, ichidagi faol hujjatlar bilan (bitta qo'shimcha so'rov)."""
+    return TechnicalSection.objects.active().prefetch_related(
+        Prefetch(
+            "documents",
+            queryset=TechnicalDocument.objects.active().select_related("section", "product"),
+            to_attr="active_documents",
+        )
+    )
+
+
 @extend_schema_view(list=_lang, retrieve=_lang)
 @extend_schema(tags=["Texnik markaz"])
 class TechnicalSectionViewSet(viewsets.ReadOnlyModelViewSet):
@@ -102,13 +121,7 @@ class TechnicalSectionViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = None
 
     def get_queryset(self):
-        return TechnicalSection.objects.active().prefetch_related(
-            Prefetch(
-                "documents",
-                queryset=TechnicalDocument.objects.active().select_related("section", "product"),
-                to_attr="active_documents",
-            )
-        )
+        return sections_with_documents()
 
 
 @extend_schema_view(list=_lang, retrieve=_lang)
@@ -127,3 +140,16 @@ class TechnicalDocumentViewSet(viewsets.ReadOnlyModelViewSet):
         if product := params.get("product"):
             qs = qs.filter(product__slug=product)
         return qs
+
+
+@extend_schema_view(list=_lang, retrieve=_lang)
+@extend_schema(tags=["Texnik markaz"])
+class CertificateViewSet(viewsets.ReadOnlyModelViewSet):
+    """Sertifikat va patentlar. Muddati (`valid_until`) o'tganlari qaytmaydi."""
+
+    serializer_class = CertificateSerializer
+    lookup_field = "slug"
+    pagination_class = None
+
+    def get_queryset(self):
+        return Certificate.objects.current()

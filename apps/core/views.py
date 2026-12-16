@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from django.conf import settings
-from django.db.models import Prefetch
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_control
 from django.views.decorators.gzip import gzip_page
@@ -11,13 +10,14 @@ from rest_framework import viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.catalog.models import Product, TechnicalDocument, TechnicalSection
+from apps.catalog.models import Certificate, Product
 from apps.catalog.serializers import (
+    CertificateSerializer,
     FinishSerializer,
     ProductListSerializer,
     TechnicalSectionSerializer,
 )
-from apps.catalog.views import finishes_with_variants
+from apps.catalog.views import finishes_with_variants, sections_with_documents
 from apps.common.images import image_info
 from apps.common.views import LANG_PARAMETER
 from apps.news.models import News
@@ -65,13 +65,6 @@ class HomeView(APIView):
     def get(self, request):
         ctx = {"request": request}
         news = News.objects.published()
-        sections = TechnicalSection.objects.active().prefetch_related(
-            Prefetch(
-                "documents",
-                queryset=TechnicalDocument.objects.active().select_related("section", "product"),
-                to_attr="active_documents",
-            )
-        )
         return Response(
             {
                 "site": SiteSettingsSerializer(SiteSettings.load(), context=ctx).data,
@@ -83,7 +76,9 @@ class HomeView(APIView):
                     Project.objects.active(), many=True, context=ctx
                 ).data,
                 "news": NewsListSerializer(news[:4], many=True, context=ctx).data,
-                "technical": TechnicalSectionSerializer(sections, many=True, context=ctx).data,
+                "technical": TechnicalSectionSerializer(
+                    sections_with_documents(), many=True, context=ctx
+                ).data,
                 "faq": FaqSerializer(Faq.objects.active(), many=True, context=ctx).data,
             }
         )
@@ -128,7 +123,8 @@ class ContentView(APIView):
             "projects": many(ProjectDetailSerializer, projects),
             "shots": many(ProjectShotSerializer, shots.select_related("project")),
             "news": many(NewsDetailSerializer, News.objects.published().prefetch_related("images")),
-            "technical": many(TechnicalSectionSerializer, TechnicalSection.objects.active()),
+            "technical": many(TechnicalSectionSerializer, sections_with_documents()),
+            "certificates": many(CertificateSerializer, Certificate.objects.current()),
             "faq": many(FaqSerializer, Faq.objects.active()),
         }
         return Response(with_image_info(content))

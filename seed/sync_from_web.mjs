@@ -1,11 +1,11 @@
-// Copies the colour catalogue, projects, articles, contacts and product card texts
+// Copies the colour catalogue, projects, articles, certificates, contacts and product card texts
 // from alstar-web into seed fixtures,
 // so `seed_alstar` loads exactly what the site shows in its built-in (static) mode.
 //
 //   node seed/sync_from_web.mjs            # alstar-web next to this repo
 //   node seed/sync_from_web.mjs ../path/to/alstar-web
 //
-// Writes seed/{catalog,projects,articles,contacts}.json, updates content.json and copies the images they name
+// Writes seed/{catalog,projects,articles,certificates,contacts}.json, updates content.json and copies the images they name
 // into seed/images/ (largest WebP the site serves). Run `npm run images` in
 // alstar-web first if its photos changed.
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -32,6 +32,7 @@ try {
     await vite.ssrLoadModule('/src/content/colourCatalog.ts'),
     await vite.ssrLoadModule('/src/content/projects.ts'),
     await vite.ssrLoadModule('/src/content/articles.ts'),
+    await vite.ssrLoadModule('/src/content/certificates.ts'),
     await vite.ssrLoadModule('/src/config/site.ts'),
     await vite.ssrLoadModule('/src/i18n/uz.ts'),
     await vite.ssrLoadModule('/src/i18n/ru.ts'),
@@ -168,6 +169,21 @@ const articles = {
   })),
 };
 
+// ------------------------------------------------------------- certificates
+const certificates = {
+  _comment: 'alstar-web/src/content/certificates.ts dan (seed/sync_from_web.mjs).',
+  certificates: mod.certificates.map((c) => ({
+    slug: c.id,
+    kind: c.kind,
+    title: c.title,
+    issuer: c.issuer,
+    valid_until: c.validUntil || null,
+    is_fire: c.fire,
+    pages: c.pages,
+    image: builtImage(c.image),
+  })),
+};
+
 // ----------------------------------------------------------------- contacts
 const { site } = mod;
 const social = (id) => site.socials.find((x) => x.id === id)?.url ?? '';
@@ -198,6 +214,7 @@ for (const lang of ['uz', 'ru', 'en']) {
 }
 writeFileSync(contentPath, `${JSON.stringify(content, null, 2)}\n`);
 writeFileSync(join(seedDir, 'articles.json'), `${JSON.stringify(articles, null, 2)}\n`);
+writeFileSync(join(seedDir, 'certificates.json'), `${JSON.stringify(certificates, null, 2)}\n`);
 writeFileSync(join(seedDir, 'contacts.json'), `${JSON.stringify(contacts, null, 2)}\n`);
 writeFileSync(join(seedDir, 'catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);
 writeFileSync(join(seedDir, 'projects.json'), `${JSON.stringify(projects, null, 2)}\n`);
@@ -205,5 +222,5 @@ const colours = catalog.finishes.reduce((n, g) => n + g.variants.length, 0);
 console.log(
   `catalog.json: ${catalog.finishes.length} groups, ${colours} colours · ` +
     `projects.json: ${projects.projects.length} projects, ${projects.shots.length} shots · ` +
-    `articles.json: ${articles.articles.length} articles · ${copied.length} images copied`,
+    `articles.json: ${articles.articles.length} articles · ${certificates.certificates.length} certificates · ${copied.length} images copied`,
 );

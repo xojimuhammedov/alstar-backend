@@ -10,6 +10,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.accounts.views import MeView
 from apps.catalog.views import (
+    CertificateViewSet,
     FinishVariantViewSet,
     FinishViewSet,
     ProductViewSet,
@@ -30,6 +31,7 @@ router.register("project-shots", ProjectShotViewSet, basename="project-shot")
 router.register("news", NewsViewSet, basename="news")
 router.register("technical/sections", TechnicalSectionViewSet, basename="technical-section")
 router.register("technical/documents", TechnicalDocumentViewSet, basename="technical-document")
+router.register("certificates", CertificateViewSet, basename="certificate")
 router.register("faq", FaqViewSet, basename="faq")
 
 auth_tag = extend_schema(tags=["Auth"])

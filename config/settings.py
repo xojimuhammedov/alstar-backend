@@ -292,6 +292,11 @@ UNFOLD = {
                         "icon": "attach_file",
                         "link": "/admin/catalog/technicaldocument/",
                     },
+                    {
+                        "title": "Sertifikatlar",
+                        "icon": "workspace_premium",
+                        "link": "/admin/catalog/certificate/",
+                    },
                     {"title": "Savol-javob (FAQ)", "icon": "quiz", "link": "/admin/core/faq/"},
                 ],
             },

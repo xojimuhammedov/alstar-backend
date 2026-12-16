@@ -2,8 +2,8 @@
 
 Sources: ``seed/content.json`` (the uz / ru / en dictionaries exported from
 ``alstar-web/src/i18n``), ``seed/catalog.json`` and ``seed/projects.json`` (the
-colour catalogue and projects), ``seed/articles.json`` and ``seed/contacts.json``, all
-written by ``seed/sync_from_web.mjs``, and ``seed/images``
+colour catalogue and projects), ``seed/articles.json``, ``seed/certificates.json`` and
+``seed/contacts.json``, all written by ``seed/sync_from_web.mjs``, and ``seed/images``
 (the largest WebP of every image). Rows left from the 13 Nov sample seed
 are switched off, never deleted; values an earlier seed wrote and nobody edited since
 (``seed/legacy.json``) are brought up to date.
@@ -27,7 +27,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from apps.catalog.models import Finish, FinishVariant, Product, TechnicalSection
+from apps.catalog.models import Certificate, Finish, FinishVariant, Product, TechnicalSection
 from apps.core.models import Faq, SiteSettings
 from apps.news.models import News
 from apps.projects.models import Project, ProjectImage, ProjectShot
@@ -70,6 +70,7 @@ class Command(BaseCommand):
             self.seed_projects()
             self.seed_news()
             self.seed_technical()
+            self.seed_certificates()
             self.seed_faq()
 
         if not options["no_admin"]:
@@ -308,6 +309,21 @@ class Command(BaseCommand):
             self.upsert(
                 TechnicalSection, tid, defaults, image_field="icon", image_name=f"tech-{tid}"
             )
+
+    def seed_certificates(self) -> None:
+        """Sertifikatlar: ``seed/certificates.json`` (alstar-web/src/content/certificates.ts)."""
+        for i, item in enumerate(self.load("certificates.json")["certificates"]):
+            until = item["valid_until"]
+            defaults = {
+                "order": i,
+                "kind": item["kind"],
+                "pages": item["pages"],
+                "is_fire": item["is_fire"],
+                "valid_until": date.fromisoformat(until) if until else None,
+                **self.names(item["title"], "title"),
+                **self.names(item["issuer"], "issuer"),
+            }
+            self.upsert(Certificate, item["slug"], defaults, image_name=item["image"])
 
     def seed_faq(self) -> None:
         # FAQ has no natural key; only fill an empty table so admin edits are never duplicated.

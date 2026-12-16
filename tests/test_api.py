@@ -1,9 +1,12 @@
 import hashlib
+from datetime import timedelta
 
 import pytest
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
 
-from apps.catalog.models import Product, TechnicalDocument, TechnicalSection
+from apps.catalog.models import Certificate, Product, TechnicalDocument, TechnicalSection
 from apps.news.models import News
 from apps.projects.models import Project
 
@@ -193,8 +196,6 @@ def test_unpublished_news_hidden(api, seeded):
 
 
 def test_technical_sections_with_documents(api, seeded):
-    from django.core.files.uploadedfile import SimpleUploadedFile
-
     section = TechnicalSection.objects.get(slug="certificates")
     TechnicalDocument.objects.create(
         section=section,
@@ -219,6 +220,59 @@ def test_technical_sections_with_documents(api, seeded):
     assert api.get("/api/technical/documents/?section=fire").json()["count"] == 0
     product = api.get("/api/products/a2/").json()
     assert len(product["documents"]) == 1
+
+
+def add_documents(n: int):
+    for section in TechnicalSection.objects.all():
+        for i in range(n):
+            TechnicalDocument.objects.create(
+                section=section,
+                product=Product.objects.get(slug="a2"),
+                title_uz=f"ALSTAR katalogi {i}",
+                file=SimpleUploadedFile("Каталог (1).PDF", b"%PDF-1.4 test"),
+            )
+
+
+def test_content_lists_documents_in_constant_queries(api, seeded, django_assert_max_num_queries):
+    add_documents(3)
+    with django_assert_max_num_queries(20):
+        data = api.get("/api/content/").json()
+    downloads = next(s for s in data["technical"] if s["slug"] == "downloads")
+    assert len(downloads["documents"]) == 3
+    doc = downloads["documents"][0]
+    # Readable name for the visitor's downloads folder, still unique on disk.
+    assert doc["file"].endswith("/alstar-katalogi-0.pdf")
+    assert doc["file"].startswith("http://testserver/media/technical/files/")
+    assert doc["file_size"] == 13
+
+
+def test_expired_certificates_are_hidden(api, seeded):
+    def slugs(url="/api/certificates/"):
+        return [c["slug"] for c in api.get(url).json()]
+
+    # The FR B1 report ended on 11.03.2026.
+    assert "fire-b1" not in slugs() and "iso-9001" in slugs()
+    assert api.get("/api/certificates/fire-b1/").status_code == 404
+
+    today = timezone.localdate()
+    iso = Certificate.objects.filter(slug="iso-9001")
+    iso.update(valid_until=today)
+    assert "iso-9001" in slugs()  # the last day still counts
+    iso.update(valid_until=today - timedelta(days=1))
+    assert "iso-9001" not in slugs()
+    assert "iso-9001" not in [c["slug"] for c in api.get("/api/content/").json()["certificates"]]
+    iso.update(valid_until=None)
+    assert "iso-9001" in slugs()
+    iso.update(is_active=False)
+    assert "iso-9001" not in slugs()
+
+
+def test_certificate_fields(api, seeded):
+    cert = api.get("/api/certificates/fire-ng-ru/?lang=en").json()
+    assert cert["title"] == "Non-combustibility certificate (NG)"
+    assert cert["valid_until"] == "2029-08-29"
+    assert cert["is_fire"] is True and cert["kind"] == "certificate"
+    assert cert["file"] is None and cert["file_size"] is None
 
 
 def test_faq(api, seeded):
@@ -260,6 +314,7 @@ def test_content_for_the_site(api, seeded, django_assert_max_num_queries):
         "shots": 21,
         "news": 8,
         "technical": 5,
+        "certificates": 9,  # 10 minus the expired FR B1 report
         "faq": 6,
     }
     # Every language at once, full bodies, and the image facts the site compares.

@@ -13,6 +13,7 @@ from pathlib import Path
 from django.conf import settings
 from django.db import models
 from django.utils.deconstruct import deconstructible
+from django.utils.text import slugify
 
 
 class BaseModel(models.Model):
@@ -54,7 +55,19 @@ class UploadTo:
         return f"{self.folder}/{uuid.uuid4().hex}{ext}"
 
     def __eq__(self, other):
-        return isinstance(other, UploadTo) and other.folder == self.folder
+        return type(other) is type(self) and other.folder == self.folder
+
+
+@deconstructible
+class NamedUploadTo(UploadTo):
+    """``<folder>/<uuid>/<title>.<ext>`` — visitors save the file under a readable name."""
+
+    def __call__(self, instance, filename: str) -> str:
+        ext = Path(filename).suffix.lower()[:10]
+        name = slugify(getattr(instance, "title_uz", ""))[:60] or "hujjat"
+        if not name.startswith("alstar"):
+            name = f"alstar-{name}"
+        return f"{self.folder}/{uuid.uuid4().hex}/{name}{ext}"
 
 
 def localized(instance, field: str, lang: str | None = None) -> str:

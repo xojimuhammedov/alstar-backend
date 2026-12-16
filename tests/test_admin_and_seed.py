@@ -7,7 +7,7 @@ from django.core.management import call_command
 from django.urls import reverse
 from PIL import Image
 
-from apps.catalog.models import Finish, FinishVariant, Product, TechnicalSection
+from apps.catalog.models import Certificate, Finish, FinishVariant, Product, TechnicalSection
 from apps.core.models import Faq, SiteSettings
 from apps.leads.models import Lead
 from apps.news.models import News
@@ -21,6 +21,7 @@ ADMIN_MODELS = [
     ("catalog", "finishvariant"),
     ("catalog", "technicalsection"),
     ("catalog", "technicaldocument"),
+    ("catalog", "certificate"),
     ("projects", "project"),
     ("projects", "projectshot"),
     ("news", "news"),
@@ -42,6 +43,7 @@ def counts():
             ProjectShot,
             News,
             TechnicalSection,
+            Certificate,
             Faq,
             SiteSettings,
         )
@@ -59,6 +61,7 @@ def test_seed_is_idempotent(seeded):
         "ProjectShot": 21,
         "News": 8,
         "TechnicalSection": 5,
+        "Certificate": 10,
         "Faq": 6,
         "SiteSettings": 1,
     }
@@ -220,6 +223,7 @@ def test_admin_changelist_and_add(client, superuser, seeded, app, model):
         (ProjectShot, {"order": 0}),
         (News, {"slug": "pe-b1-a2-farqi"}),
         (TechnicalSection, {"slug": "fire"}),
+        (Certificate, {"slug": "fire-b1"}),
     ],
 )
 def test_admin_change_pages(client, superuser, seeded, model, lookup):
